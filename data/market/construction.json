@@ -1,12 +1,76 @@
 {
  "source": "Dubai Land Department open data — project register",
- "updatedAt": "2026-11-30T14:02:01.058Z",
+ "updatedAt": "2026-12-07T13:49:30.646Z",
  "projects": {
   "The Vault": {
    "progress": 0,
    "inspected": "2026-09-15",
    "dld": [
     4576
+   ],
+   "matched": true
+  },
+  "Mar Casa": {
+   "progress": 66.8,
+   "inspected": "2026-10-20",
+   "dld": [
+    2589
+   ],
+   "matched": true
+  },
+  "Seven x Seven Residences": {
+   "progress": 0,
+   "inspected": "2026-11-08",
+   "dld": [
+    4628
+   ],
+   "matched": true
+  },
+  "Mag 330": {
+   "progress": 100,
+   "inspected": "2026-05-01",
+   "dld": [
+    1854
+   ],
+   "matched": true
+  },
+  "The Eighty Three": {
+   "progress": 60,
+   "inspected": "2026-08-06",
+   "dld": [
+    3270
+   ],
+   "matched": true
+  },
+  "18 Marlow Row": {
+   "progress": 51.9,
+   "inspected": "2026-09-02",
+   "dld": [
+    4559
+   ],
+   "matched": true
+  },
+  "The Edge By Select Group": {
+   "progress": 100,
+   "inspected": "2026-08-19",
+   "dld": [
+    2611
+   ],
+   "matched": true
+  },
+  "Avant Garde Residences": {
+   "progress": 100,
+   "inspected": "2026-08-17",
+   "dld": [
+    2798
+   ],
+   "matched": true
+  },
+  "Livel Residenza": {
+   "progress": 20,
+   "inspected": "2026-06-24",
+   "dld": [
+    3072
    ],
    "matched": true
   },
@@ -365,8 +429,8 @@
    ]
   },
   "Terra Woods": {
-   "progress": 0,
-   "inspected": "2026-01-23",
+   "progress": 0.1,
+   "inspected": "2026-11-26",
    "dld": [
     4367
    ]
@@ -511,8 +575,8 @@
    "matched": true
   },
   "Golf Terrace Residences": {
-   "progress": 5.1,
-   "inspected": "2026-04-09",
+   "progress": 24.4,
+   "inspected": "2026-11-20",
    "dld": [
     4304
    ],
@@ -814,14 +878,6 @@
    ],
    "matched": true
   },
-  "Mar Casa": {
-   "progress": 66.8,
-   "inspected": "2026-10-20",
-   "dld": [
-    2589
-   ],
-   "matched": true
-  },
   "Beachfront Gates Phase 2 By Dubai South": {
    "progress": 61.4,
    "inspected": "2026-11-10",
@@ -983,8 +1039,8 @@
    "matched": true
   },
   "Marina Shores": {
-   "progress": 87.2,
-   "inspected": "2026-05-11",
+   "progress": 96.2,
+   "inspected": "2026-11-25",
    "dld": [
     2425
    ],
@@ -1326,14 +1382,6 @@
    ],
    "matched": true
   },
-  "Seven x Seven Residences": {
-   "progress": 0,
-   "inspected": "2026-11-08",
-   "dld": [
-    4628
-   ],
-   "matched": true
-  },
   "Sea Mirror Residences": {
    "progress": 10.4,
    "inspected": "2026-08-21",
@@ -1387,14 +1435,6 @@
    "inspected": "2025-11-05",
    "dld": [
     4187
-   ],
-   "matched": true
-  },
-  "Mag 330": {
-   "progress": 100,
-   "inspected": "2026-05-01",
-   "dld": [
-    1854
    ],
    "matched": true
   },
@@ -1567,18 +1607,10 @@
    "matched": true
   },
   "Sky Level 1": {
-   "progress": 0,
-   "inspected": "2026-05-12",
+   "progress": 1.6,
+   "inspected": "2026-11-25",
    "dld": [
     4486
-   ],
-   "matched": true
-  },
-  "The Eighty Three": {
-   "progress": 60,
-   "inspected": "2026-08-06",
-   "dld": [
-    3270
    ],
    "matched": true
   },
@@ -1607,8 +1639,8 @@
    "matched": true
   },
   "Peace Avenue": {
-   "progress": 3.5,
-   "inspected": "2026-08-26",
+   "progress": 10,
+   "inspected": "2026-11-23",
    "dld": [
     4146
    ],
@@ -1798,14 +1830,6 @@
    ],
    "matched": true
   },
-  "18 Marlow Row": {
-   "progress": 51.9,
-   "inspected": "2026-09-02",
-   "dld": [
-    4559
-   ],
-   "matched": true
-  },
   "Maserati Island": {
    "progress": 0,
    "inspected": "2026-07-16",
@@ -1878,14 +1902,6 @@
    ],
    "matched": true
   },
-  "The Edge By Select Group": {
-   "progress": 100,
-   "inspected": "2026-08-19",
-   "dld": [
-    2611
-   ],
-   "matched": true
-  },
   "Avida Residences": {
    "progress": 6.8,
    "inspected": "2026-08-19",
@@ -1907,14 +1923,6 @@
    "inspected": "2026-03-23",
    "dld": [
     4420
-   ],
-   "matched": true
-  },
-  "Avant Garde Residences": {
-   "progress": 100,
-   "inspected": "2026-08-17",
-   "dld": [
-    2798
    ],
    "matched": true
   },
@@ -1983,8 +1991,8 @@
    "matched": true
   },
   "Divine Elements": {
-   "progress": 0,
-   "inspected": "2026-07-06",
+   "progress": 1.3,
+   "inspected": "2026-11-24",
    "dld": [
     4142
    ],
@@ -2051,14 +2059,6 @@
    "inspected": "2026-09-10",
    "dld": [
     4562
-   ],
-   "matched": true
-  },
-  "Livel Residenza": {
-   "progress": 20,
-   "inspected": "2026-06-24",
-   "dld": [
-    3072
    ],
    "matched": true
   },
