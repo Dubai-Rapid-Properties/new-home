@@ -15,7 +15,7 @@ import {
   type Facet,
   type PriceBand,
 } from '@/lib/filters';
-import { hotDeals } from './hotDeals';
+import { hotDealListings, hotDeals, retiredListings } from './hotDeals';
 import { manualListings } from './manualListings';
 import { licences } from './licences';
 import type { ReadyProperty, RentalProperty } from './homepage';
@@ -141,16 +141,19 @@ const hiddenSlugs = new Set<string>(hiddenListings);
  * only. Newest first, after DRP's hot deals.
  */
 const hotDealSlugs = new Set(hotDeals.map((l) => l.slug));
+const isHotDeal = (l: Listing) => hotDealListings.some((match) => match(l));
 
 export const listings: Listing[] = [
   ...hotDeals,
   ...[...portalListings, ...imported.filter((r) => !portalSlugs.has(r.slug))]
-    .filter((r) => !hotDealSlugs.has(r.slug) && !hiddenSlugs.has(r.slug))
+    .filter((r) => !hotDealSlugs.has(r.slug) && !hiddenSlugs.has(r.slug) && !retiredListings.has(r.slug))
     .filter((r) => r.type !== 'Commercial' && r.size)
     .map(toListing)
+    .map((l) => (isHotDeal(l) ? { ...l, hotDeal: true } : l))
     .concat(manualListings)
-    .sort((a, b) => b.listedAt.localeCompare(a.listedAt)),
+    .sort((a, b) => Number(Boolean(b.hotDeal)) - Number(Boolean(a.hotDeal)) || b.listedAt.localeCompare(a.listedAt)),
 ];
+if (!listings.some((l) => l.hotDeal)) console.warn('[hot deals] No listing matched data/hotDeals.ts; none is pinned.');
 
 /* -------------------------------------------------------------------------- */
 /*  HELPERS                                                                   */
