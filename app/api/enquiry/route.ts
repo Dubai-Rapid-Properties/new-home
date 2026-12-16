@@ -15,6 +15,13 @@
  *   PORTAL_API_KEY        the portal's WEBSITE_API_KEY; without it nothing is saved
  *   PORTAL_ENQUIRIES_URL  optional, default https://admin.dubairapidproperties.com/api/public/enquiries
  *
+ * A copy also goes to DRP OS (the CRM) as a lead, once the visitor has their
+ * answer; a DRP OS failure is only logged, it never touches the email or the
+ * visitor's submission. Sent only when Turnstile passed (not when it is off):
+ *
+ *   DRP_OS_CAPTURE_TOKEN  the same value as WEBSITE_CAPTURE_TOKEN in DRP OS; without it nothing is sent
+ *   DRP_OS_CAPTURE_URL    optional, default https://crm.dubairapidproperties.com/api/capture/website
+ *
  * Bots are kept out with Cloudflare Turnstile once TURNSTILE_SECRET_KEY is set
  * (Cloudflare → Turnstile); the browser half is lib/turnstile.ts.
  *
@@ -29,6 +36,7 @@
 
 export const runtime = 'nodejs';
 
+import { after } from 'next/server';
 import { marketReport } from '@/data/marketReport';
 import { siteUrl } from '@/lib/siteUrl';
 
@@ -37,6 +45,7 @@ const FROM = process.env.ENQUIRY_FROM || 'D|R|P Website <onboarding@resend.dev>'
 /* Overridable for local testing against a mock */
 const RESEND_URL = process.env.RESEND_API_URL || 'https://api.resend.com/emails';
 const PORTAL_URL = process.env.PORTAL_ENQUIRIES_URL || 'https://admin.dubairapidproperties.com/api/public/enquiries';
+const DRP_OS_URL = process.env.DRP_OS_CAPTURE_URL || 'https://crm.dubairapidproperties.com/api/capture/website';
 
 /* Overridable for local testing against a mock */
 const TURNSTILE_URL = process.env.TURNSTILE_VERIFY_URL || 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
@@ -175,6 +184,55 @@ async function saveToPortal(data: Record<string, unknown>): Promise<boolean> {
   }
 }
 
+const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'];
+
+/**
+ * The enquiry as DRP OS reads it. form_key is the website's form name (DRP OS →
+ * Admin → Lead capture maps each to a pipeline). The form's other answers ride
+ * along (listingRef, project, viewingDate, ...) and are kept on the lead. Campaign
+ * tags come from the form, else from the page the visitor sent it from.
+ */
+function drpOsEnquiry(data: Record<string, unknown>, referer: string | null) {
+  const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+  let query = new URLSearchParams();
+  try {
+    if (referer) query = new URL(referer).searchParams;
+  } catch {
+    /* not a URL: no campaign tags */
+  }
+  const utm = Object.fromEntries(UTM.map((k) => [k, str(data[k]) || query.get(k) || '']).filter(([, v]) => v));
+  const listingRef = str(data.listingRef) || str(data.listing_ref);
+  const project = str(data.project);
+  return {
+    ...data,
+    form_key: str(data.form) || 'website',
+    name: str(data.name),
+    phone: str(data.phone),
+    email: str(data.email),
+    message: str(data.message),
+    page: str(data.page),
+    submittedAt: str(data.submittedAt) || new Date().toISOString(),
+    ...utm,
+    ...(listingRef && { listing_ref: listingRef }),
+    ...(project && { project }),
+  };
+}
+
+/** Posts the enquiry to DRP OS. Never throws: a failure is logged and the enquiry carries on. */
+async function sendToDrpOs(enquiry: Record<string, unknown>, token: string) {
+  try {
+    const res = await fetch(DRP_OS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-drp-token': token },
+      body: JSON.stringify(enquiry),
+      signal: AbortSignal.timeout(5_000),
+    });
+    if (!res.ok) console.error('[enquiry] DRP OS did not take the lead', res.status, (await res.text()).slice(0, 300));
+  } catch (error) {
+    console.error('[enquiry] DRP OS could not be reached', error instanceof Error ? error.message : error);
+  }
+}
+
 export async function POST(req: Request) {
   let form: FormData;
   try {
@@ -236,6 +294,17 @@ ${rows.map(([k, v]) => `<tr><td style="border-bottom:1px solid #eee;color:#777;v
 ${attachments.length ? `<p style="font-size:14px;margin-top:20px">📎 <strong>${escape(attachments[0].filename)}</strong> is attached to this email. On a phone it is at the very end of the message: scroll down and tap it to open.</p>` : ''}
 </body></html>`;
   const text = rows.map(([k, v]) => `${k}: ${v}`).join('\n');
+
+  /*
+   * DRP OS gets its copy once the visitor has their answer (Cloudflare keeps the
+   * Worker running for it), so it can never delay or fail the submission.
+   * Only enquiries that passed Turnstile: none while the check is off.
+   */
+  const drpOsToken = process.env.DRP_OS_CAPTURE_TOKEN;
+  if (drpOsToken && check === 'passed' && process.env.TURNSTILE_SECRET_KEY) {
+    const enquiry = drpOsEnquiry(data, req.headers.get('referer'));
+    after(() => sendToDrpOs(enquiry, drpOsToken));
+  }
 
   const saved = await saveToPortal(data);
 
