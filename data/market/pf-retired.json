@@ -21,6 +21,8 @@
 {"path":"emaar-properties/seascape","name":"Seascape","developer":"Emaar Properties","retired":"2026-11-30"},
 {"path":"emaar-properties/the-cove-2","name":"The Cove Phase 2 By Emaar","developer":"Emaar Properties","retired":"2026-12-07"},
 {"path":"expo-dubai-group/sky-residences","name":"Sky Residences","developer":"Expo City Dubai","retired":"2026-12-07"},
+{"path":"fortimo-real-estate/the-golf-residences","name":"The Golf Residences","developer":"Fortimo Real Estate","retired":"2026-12-17"},
+{"path":"h-m-b-development/beverly-residence-2","name":"Beverly Residence Phase 2 By HMB","developer":"H M B Development","retired":"2026-12-17"},
 {"path":"h-m-b-development/one-beverly","name":"One Beverly","developer":"H M B Development","retired":"2026-12-07"},
 {"path":"karma-development/trinity-arjan","name":"Trinity Arjan","developer":"Karma Development","retired":"2026-12-07"},
 {"path":"khamas-group-investment/mama-residences","name":"Mama Residences","developer":"Khamas Group Investment","retired":"2026-12-17"},
@@ -32,6 +34,7 @@
 {"path":"metrical-real-estate-development/the-vyne-residence","name":"The Vyne Residence","developer":"Metrical Real Estate Development","retired":"2026-11-30"},
 {"path":"mira-developments/trussardi-residences-phase-2-by-mira-developments","name":"Trussardi Residences Phase 2 By Mira Developments","developer":"Mira Developments","retired":"2026-12-07"},
 {"path":"mvs-real-estate/sea-legend-one","name":"Sea Legend One","developer":"MVS Real Estate","retired":"2026-11-30"},
+{"path":"new-world-developments/marwa-homes-4","name":"Marwa Homes Phase 4 By New World","developer":"New World Developments","retired":"2026-12-17"},
 {"path":"nshama/lana-on-the-park","name":"Lana on the Park","developer":"Nshama","retired":"2026-12-07"},
 {"path":"nshama/ora","name":"Ora","developer":"Nshama","retired":"2026-11-02"},
 {"path":"nyx-properties/xenia-residences","name":"Xenia Residences","developer":"Nyx Properties","retired":"2026-12-07"},
@@ -57,5 +60,7 @@
 {"path":"tasmeer-development/squarex-residence","name":"SquareX Residence","developer":"Tasmeer Indigo","retired":"2026-12-07"},
 {"path":"the-wind-international-design-and-property-development/wind-tower-1","name":"Wind Tower 1","developer":"The Wind International Design & Property Development","retired":"2026-12-07"},
 {"path":"tiger-properties/volga-tower","name":"Volga Tower","developer":"Tiger  Properties","retired":"2026-12-07"},
+{"path":"townx-real-estate-development-l-l-c/11-park-hills","name":"11 Hills Park","developer":"Townx Real Estate Development","retired":"2026-12-17"},
+{"path":"vincitore-real-estate-development/vincitore-aqua-dimore","name":"Vincitore Aqua Dimore","developer":"Vincitore Real Estate Development","retired":"2026-12-17"},
 {"path":"yard-development/oak-yard","name":"Oak Yard","developer":"YARD Development","retired":"2026-12-07"}
 ]}
