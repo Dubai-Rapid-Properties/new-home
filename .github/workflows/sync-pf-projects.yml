@@ -14,9 +14,15 @@ on:
   schedule:
     - cron: '17 3 * * 1' # Mondays 03:17 UTC, 07:17 in Dubai
   workflow_dispatch:
+    inputs:
+      allow_removals:
+        description: 'Allow this run to remove more than 20 projects (only after checking the list from a stopped run)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: sync-pf-projects
@@ -34,8 +40,11 @@ jobs:
           node-version: 22
 
       # Node's own modules only: no npm install needed
+      # Stops without saving if it would remove more than 20 projects at once
       - name: Read Property Finder's New Projects pages
         run: node scripts/sync-pf-projects.mjs
+        env:
+          PF_ALLOW_REMOVALS: ${{ inputs.allow_removals && '1' || '' }}
 
       - name: Read Dubai Land Department's latest site inspections
         run: node scripts/sync-construction.mjs
@@ -53,3 +62,19 @@ jobs:
           git add data/market/pf-projects.json data/market/pf-retired.json data/market/construction.json
           git commit -m "Refresh off-plan projects and construction figures"
           git push
+
+      # The run failing already emails whoever is watching the repository's
+      # Actions; an open issue keeps the alert in front of the team as well.
+      - name: Raise an alert
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "Off-plan sync stopped on $(date -u +%F)" \
+            --body "The weekly Property Finder sync stopped without saving anything. The usual cause is that it would have removed more than 20 projects at once, which needs checking first.
+
+          The run's summary lists the projects: $RUN_URL
+
+          If the removals are right, run **Refresh off-plan projects** again from the Actions tab with **Allow this run to remove more than 20 projects** ticked. Otherwise leave it: the site keeps showing every project."
