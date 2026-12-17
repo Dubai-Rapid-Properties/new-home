@@ -45,6 +45,19 @@ const MIN_PROJECTS = 500;
  * here went to 404. One whose page cannot be read is kept this many days.
  */
 const MISSING_GRACE_DAYS = 28;
+/*
+ * A project Property Finder has taken down stays on the site as off-plan
+ * until it is marked completed or this long after its delivery date
+ * (handovers often slip; a passed date alone doesn't make it completed).
+ */
+const DELIVERY_GRACE_MONTHS = 6;
+/*
+ * More removals than this in one run looks like Property Finder trouble, not
+ * real news: the run stops without saving and the workflow raises an alert.
+ * Allow it for one run with --allow-removals (or PF_ALLOW_REMOVALS=1).
+ */
+const MAX_REMOVALS = 20;
+const ALLOW_REMOVALS = process.argv.includes('--allow-removals') || process.env.PF_ALLOW_REMOVALS === '1';
 /* Projects taken off the site, so their old addresses redirect (scripts/legacy-redirects.mjs) */
 const RETIRED = new URL('../data/market/pf-retired.json', import.meta.url);
 const ALL = process.argv.includes('--all');
@@ -360,6 +373,17 @@ async function main() {
     if (now && now.path !== before.path) retired.push({ ...before, movedTo: now.path });
   }
 
+  /* Address changes aren't removals: the old address redirects to the new page */
+  const removed = retired.filter((p) => !p.movedTo);
+  if (removed.length > MAX_REMOVALS && !ALLOW_REMOVALS) {
+    const lines = removed.map((p) => `${p.path} (${p.phase ?? 'phase unknown'}, due ${p.deliveryDate ?? 'unknown'})`);
+    log(`would remove ${removed.length} projects, over the limit of ${MAX_REMOVALS}; nothing saved:\n  ${lines.join('\n  ')}`);
+    const err = new Error(`would remove ${removed.length} projects (limit ${MAX_REMOVALS}); nothing saved`);
+    err.code = 'TOO_MANY_REMOVALS';
+    err.removed = lines;
+    throw err;
+  }
+
   const projects = listed.sort((a, b) => a.path.localeCompare(b.path));
   await writeFile(OUT, serialise(today, projects));
   await saveRetired(retired, projects, today);
@@ -367,11 +391,17 @@ async function main() {
 }
 
 /**
- * True while a project isn't finished: not marked completed, and its
- * delivery date (if it has one) hasn't passed.
+ * True while a project stays listed as off-plan: not marked completed, and
+ * not more than DELIVERY_GRACE_MONTHS past its delivery date (if it has one).
  */
-const stillBuilding = (p, today) =>
-  p.phase !== 'completed' && (!p.deliveryDate || p.deliveryDate >= today);
+function stillBuilding(p, today) {
+  if (p.phase === 'completed') return false;
+  if (!p.deliveryDate) return true;
+  const until = new Date(`${p.deliveryDate.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(until.getTime())) return true;
+  until.setUTCMonth(until.getUTCMonth() + DELIVERY_GRACE_MONTHS);
+  return until.toISOString().slice(0, 10) >= today;
+}
 
 /** Adds this run's retired projects to data/market/pf-retired.json; any back on the site leave it. */
 async function saveRetired(retired, projects, today) {
@@ -417,7 +447,20 @@ const pick = (r) =>
     ),
   );
 
-main().catch((err) => {
+main().catch(async (err) => {
   console.error('[pf-projects] failed, current file kept:', err.message);
-  process.exitCode = 0;
+  if (err.code !== 'TOO_MANY_REMOVALS') {
+    process.exitCode = 0;
+    return;
+  }
+  /* Fail the run so the workflow raises its alert */
+  console.log(`::error title=Off-plan sync stopped::${err.message}`);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const { appendFile } = await import('node:fs/promises');
+    await appendFile(
+      process.env.GITHUB_STEP_SUMMARY,
+      `### Off-plan sync stopped\n\n${err.message}. Projects it would have removed:\n\n${err.removed.map((l) => `- ${l}`).join('\n')}\n`,
+    );
+  }
+  process.exitCode = 1;
 });
