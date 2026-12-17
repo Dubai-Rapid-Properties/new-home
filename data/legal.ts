@@ -18,7 +18,7 @@ export type LegalDoc = {
 
 export const privacy: LegalDoc = {
   title: 'Privacy Policy',
-  updated: '1 October 2026',
+  updated: '17 December 2026',
   intro: `This policy explains how ${site.name} ("D|R|P", "we") collects, uses and protects personal information when you use our website or our services.`,
   sections: [
     {
@@ -36,6 +36,14 @@ export const privacy: LegalDoc = {
         'To respond to enquiries, arrange viewings and valuations, provide the services you ask for and keep you informed about your transaction or property.',
         'With your consent, to send market insights and property updates. You can unsubscribe at any time.',
         'To improve our website and meet our legal and regulatory obligations, including those of the Dubai Land Department and RERA.',
+      ],
+    },
+    {
+      id: 'cookies',
+      heading: 'Cookies and analytics',
+      paragraphs: [
+        'Only if you accept cookies on our website, we use Google Analytics to understand which pages are useful, and Google Ads to measure which ads lead to enquiries, WhatsApp messages and calls. Google may set cookies for this. If you reject them, or make no choice, no Google cookies are set and nothing is sent to Google.',
+        'You can change your choice at any time with "Cookie settings" at the foot of every page.',
       ],
     },
     {

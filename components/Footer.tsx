@@ -1,6 +1,7 @@
 import { contact, footer, licences, site } from '@/data/homepage';
 import NewsletterSignup from './NewsletterSignup';
 import SmartLink from './ui/SmartLink';
+import { CookieSettingsLink } from './Tracking';
 
 export default function Footer() {
   return (
@@ -139,6 +140,9 @@ export default function Footer() {
                 </SmartLink>
               </li>
             ))}
+            <li>
+              <CookieSettingsLink className="text-xs font-light text-white/40 transition-colors duration-300 hover:text-orange" />
+            </li>
           </ul>
         </div>
       </div>

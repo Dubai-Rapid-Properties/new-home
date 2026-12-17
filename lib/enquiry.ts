@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import { turnstileToken } from './turnstile';
+import { trackSent } from './analytics';
 
 export type EnquiryData = Record<string, unknown>;
 
@@ -29,6 +30,7 @@ export function useEnquiry() {
     setFailed(false);
     try {
       await sendEnquiry(data, file);
+      trackSent(String(data.form ?? 'website'));
       return true;
     } catch {
       setFailed(true);
