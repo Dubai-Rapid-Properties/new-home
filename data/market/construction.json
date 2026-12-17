@@ -1,6 +1,6 @@
 {
  "source": "Dubai Land Department open data — project register",
- "updatedAt": "2026-12-07T13:49:30.646Z",
+ "updatedAt": "2026-12-17T07:18:53.579Z",
  "projects": {
   "The Vault": {
    "progress": 0,
@@ -74,9 +74,273 @@
    ],
    "matched": true
   },
+  "Avior By Acube": {
+   "progress": 0,
+   "inspected": "2026-07-08",
+   "dld": [
+    4530
+   ],
+   "matched": true
+  },
+  "Rigel": {
+   "progress": 0,
+   "inspected": null,
+   "dld": [
+    4596
+   ],
+   "matched": true
+  },
+  "Elan Tower": {
+   "progress": 0,
+   "inspected": "2026-10-31",
+   "dld": [
+    4561
+   ],
+   "matched": true
+  },
+  "Bhuvi Residence": {
+   "progress": 31.6,
+   "inspected": "2026-07-31",
+   "dld": [
+    3541
+   ],
+   "matched": true
+  },
+  "Globna": {
+   "progress": 0,
+   "inspected": "2026-11-11",
+   "dld": [
+    4395
+   ],
+   "matched": true
+  },
+  "Sapphire 32 by Dar Alkarama": {
+   "progress": 73.9,
+   "inspected": "2026-11-05",
+   "dld": [
+    2757
+   ],
+   "matched": true
+  },
+  "Darah Residence": {
+   "progress": 0,
+   "inspected": null,
+   "dld": [
+    4363
+   ],
+   "matched": true
+  },
+  "06 Life Residences": {
+   "progress": 0,
+   "inspected": "2026-10-08",
+   "dld": [
+    4597
+   ],
+   "matched": true
+  },
+  "Hayat 9 by Dubai South": {
+   "progress": 0,
+   "inspected": "2026-11-04",
+   "dld": [
+    4612
+   ],
+   "matched": true
+  },
+  "Elyra Residences": {
+   "progress": 0,
+   "inspected": "2026-05-12",
+   "dld": [
+    4484
+   ],
+   "matched": true
+  },
+  "Aris": {
+   "progress": 0,
+   "inspected": "2026-09-10",
+   "dld": [
+    4563
+   ],
+   "matched": true
+  },
+  "Eterna": {
+   "progress": 0,
+   "inspected": null,
+   "dld": [
+    4564
+   ],
+   "matched": true
+  },
+  "Babylon Tower": {
+   "progress": 0,
+   "inspected": null,
+   "dld": [
+    4307
+   ],
+   "matched": true
+  },
+  "Holm Central": {
+   "progress": 0,
+   "inspected": "2026-08-24",
+   "dld": [
+    4554
+   ],
+   "matched": true
+  },
+  "Element": {
+   "progress": 0,
+   "inspected": "2026-09-19",
+   "dld": [
+    4574
+   ],
+   "matched": true
+  },
+  "Tavora Grand": {
+   "progress": 0,
+   "inspected": "2026-11-09",
+   "dld": [
+    4368
+   ],
+   "matched": true
+  },
+  "Tavora Residences": {
+   "progress": 86.2,
+   "inspected": "2026-10-13",
+   "dld": [
+    3825
+   ],
+   "matched": true
+  },
+  "Sea Mirror Residences": {
+   "progress": 10.4,
+   "inspected": "2026-08-21",
+   "dld": [
+    3273
+   ],
+   "matched": true
+  },
+  "MAAK Residence": {
+   "progress": 0,
+   "inspected": "2025-11-05",
+   "dld": [
+    4187
+   ],
+   "matched": true
+  },
+  "Celeste": {
+   "progress": 0,
+   "inspected": "2026-09-23",
+   "dld": [
+    4586
+   ],
+   "matched": true
+  },
+  "Native Haus": {
+   "progress": 0,
+   "inspected": "2026-09-28",
+   "dld": [
+    4535
+   ],
+   "matched": true
+  },
+  "Seaside By Prestige One": {
+   "progress": 53,
+   "inspected": "2026-10-29",
+   "dld": [
+    3119
+   ],
+   "matched": true
+  },
+  "Bliss Tower": {
+   "progress": 92.5,
+   "inspected": "2026-09-15",
+   "dld": [
+    3545
+   ],
+   "matched": true
+  },
+  "Samana Barari Resort": {
+   "progress": 0,
+   "inspected": "2026-09-15",
+   "dld": [
+    4572
+   ],
+   "matched": true
+  },
+  "Samana Eden Barari": {
+   "progress": 0,
+   "inspected": null,
+   "dld": [
+    4571
+   ],
+   "matched": true
+  },
+  "Aura Heights": {
+   "progress": 0,
+   "inspected": "2026-07-29",
+   "dld": [
+    4533
+   ],
+   "matched": true
+  },
+  "Enclave Greens": {
+   "progress": 0,
+   "inspected": "2026-03-23",
+   "dld": [
+    4420
+   ],
+   "matched": true
+  },
+  "Lunara Tower": {
+   "progress": 0,
+   "inspected": "2026-11-10",
+   "dld": [
+    4623
+   ],
+   "matched": true
+  },
+  "11 Hills Park": {
+   "progress": 100,
+   "inspected": "2026-11-16",
+   "dld": [
+    3324
+   ],
+   "matched": true
+  },
+  "Future Avenue Tower": {
+   "progress": 0,
+   "inspected": "2026-09-10",
+   "dld": [
+    4562
+   ],
+   "matched": true
+  },
+  "Manarina": {
+   "progress": 0,
+   "inspected": "2026-07-25",
+   "dld": [
+    4545
+   ],
+   "matched": true
+  },
+  "Zen Lagoons": {
+   "progress": 0,
+   "inspected": "2026-02-02",
+   "dld": [
+    4340
+   ],
+   "matched": true
+  },
+  "Callista": {
+   "progress": 0,
+   "inspected": null,
+   "dld": [
+    4598
+   ],
+   "matched": true
+  },
   "Address The Bay": {
-   "progress": 70.1,
-   "inspected": "2026-07-01",
+   "progress": 88.2,
+   "inspected": "2026-11-27",
    "dld": [
     2397
    ]
@@ -103,8 +367,8 @@
    ]
   },
   "Avarra by Palace": {
-   "progress": 0.1,
-   "inspected": "2026-06-05",
+   "progress": 4.4,
+   "inspected": "2026-12-07",
    "dld": [
     4227
    ]
@@ -194,8 +458,8 @@
    ]
   },
   "Binghatti Haven": {
-   "progress": 76.1,
-   "inspected": "2026-05-05",
+   "progress": 100,
+   "inspected": "2026-11-27",
    "dld": [
     3442
    ]
@@ -208,8 +472,8 @@
    ]
   },
   "Binghatti Skyhall": {
-   "progress": 31.1,
-   "inspected": "2026-04-13",
+   "progress": 80,
+   "inspected": "2026-11-27",
    "dld": [
     3504
    ]
@@ -264,8 +528,8 @@
    ]
   },
   "Equiterra": {
-   "progress": 2.2,
-   "inspected": "2026-11-24",
+   "progress": 3,
+   "inspected": "2026-11-25",
    "dld": [
     4185,
     4162
@@ -307,15 +571,15 @@
    ]
   },
   "Mercedes Benz": {
-   "progress": 65.3,
-   "inspected": "2026-01-23",
+   "progress": 81.6,
+   "inspected": "2026-12-01",
    "dld": [
     2545
    ]
   },
   "Mercedes Benz Places": {
-   "progress": 65.3,
-   "inspected": "2026-01-23",
+   "progress": 81.6,
+   "inspected": "2026-12-01",
    "dld": [
     2545
    ]
@@ -335,8 +599,8 @@
    ]
   },
   "One By Binghatti": {
-   "progress": 50.2,
-   "inspected": "2025-12-16",
+   "progress": 70,
+   "inspected": "2026-12-01",
    "dld": [
     3107
    ]
@@ -356,8 +620,8 @@
    ]
   },
   "Salva": {
-   "progress": 0.5,
-   "inspected": "2026-06-05",
+   "progress": 1.9,
+   "inspected": "2026-11-26",
    "dld": [
     4240
    ]
@@ -384,8 +648,8 @@
    ]
   },
   "Serro": {
-   "progress": 0.5,
-   "inspected": "2026-06-05",
+   "progress": 2.5,
+   "inspected": "2026-11-26",
    "dld": [
     4237
    ]
@@ -478,22 +742,6 @@
    ],
    "matched": true
   },
-  "Avior By Acube": {
-   "progress": 0,
-   "inspected": "2026-07-08",
-   "dld": [
-    4530
-   ],
-   "matched": true
-  },
-  "Rigel": {
-   "progress": 0,
-   "inspected": null,
-   "dld": [
-    4596
-   ],
-   "matched": true
-  },
   "The Cape": {
    "progress": 0.7,
    "inspected": "2026-06-25",
@@ -507,14 +755,6 @@
    "inspected": "2026-04-02",
    "dld": [
     4454
-   ],
-   "matched": true
-  },
-  "Elan Tower": {
-   "progress": 0,
-   "inspected": "2026-10-31",
-   "dld": [
-    4561
    ],
    "matched": true
   },
@@ -742,14 +982,6 @@
    ],
    "matched": true
   },
-  "Bhuvi Residence": {
-   "progress": 31.6,
-   "inspected": "2026-07-31",
-   "dld": [
-    3541
-   ],
-   "matched": true
-  },
   "R Home Mh": {
    "progress": 1.8,
    "inspected": "2026-10-13",
@@ -790,14 +1022,6 @@
    ],
    "matched": true
   },
-  "Globna": {
-   "progress": 0,
-   "inspected": "2026-11-11",
-   "dld": [
-    4395
-   ],
-   "matched": true
-  },
   "Damac District": {
    "progress": 4.1,
    "inspected": "2026-09-18",
@@ -807,8 +1031,8 @@
    "matched": true
   },
   "Damac Hills - Lilac": {
-   "progress": 0,
-   "inspected": "2026-04-22",
+   "progress": 0.5,
+   "inspected": "2026-11-27",
    "dld": [
     4468
    ],
@@ -838,33 +1062,9 @@
    ],
    "matched": true
   },
-  "Sapphire 32 by Dar Alkarama": {
-   "progress": 73.9,
-   "inspected": "2026-11-05",
-   "dld": [
-    2757
-   ],
-   "matched": true
-  },
-  "Darah Residence": {
-   "progress": 0,
-   "inspected": null,
-   "dld": [
-    4363
-   ],
-   "matched": true
-  },
-  "06 Life Residences": {
-   "progress": 0,
-   "inspected": "2026-10-08",
-   "dld": [
-    4597
-   ],
-   "matched": true
-  },
   "09 Life Residences": {
-   "progress": 6.8,
-   "inspected": "2026-08-20",
+   "progress": 11.2,
+   "inspected": "2026-12-04",
    "dld": [
     4250
    ],
@@ -907,14 +1107,6 @@
    "inspected": "2026-10-22",
    "dld": [
     4609
-   ],
-   "matched": true
-  },
-  "Hayat 9 by Dubai South": {
-   "progress": 0,
-   "inspected": "2026-11-04",
-   "dld": [
-    4612
    ],
    "matched": true
   },
@@ -999,8 +1191,8 @@
    "matched": true
   },
   "Golf Fields": {
-   "progress": 0,
-   "inspected": "2026-08-04",
+   "progress": 2.2,
+   "inspected": "2026-12-11",
    "dld": [
     4415
    ],
@@ -1055,16 +1247,16 @@
    "matched": true
   },
   "Salva The Heights": {
-   "progress": 0.5,
-   "inspected": "2026-06-05",
+   "progress": 1.9,
+   "inspected": "2026-11-26",
    "dld": [
     4240
    ],
    "matched": true
   },
   "Serro The Heights": {
-   "progress": 0.5,
-   "inspected": "2026-06-05",
+   "progress": 2.5,
+   "inspected": "2026-11-26",
    "dld": [
     4237
    ],
@@ -1107,14 +1299,6 @@
    "inspected": "2026-09-08",
    "dld": [
     4078
-   ],
-   "matched": true
-  },
-  "Elyra Residences": {
-   "progress": 0,
-   "inspected": "2026-05-12",
-   "dld": [
-    4484
    ],
    "matched": true
   },
@@ -1182,27 +1366,11 @@
    ],
    "matched": true
   },
-  "Aris": {
-   "progress": 0,
-   "inspected": "2026-09-10",
-   "dld": [
-    4563
-   ],
-   "matched": true
-  },
   "Enchante": {
    "progress": 1.6,
    "inspected": "2026-11-09",
    "dld": [
     4460
-   ],
-   "matched": true
-  },
-  "Eterna": {
-   "progress": 0,
-   "inspected": null,
-   "dld": [
-    4564
    ],
    "matched": true
   },
@@ -1230,27 +1398,11 @@
    ],
    "matched": true
   },
-  "Babylon Tower": {
-   "progress": 0,
-   "inspected": null,
-   "dld": [
-    4307
-   ],
-   "matched": true
-  },
   "Linea": {
    "progress": 18,
    "inspected": "2026-10-19",
    "dld": [
     4331
-   ],
-   "matched": true
-  },
-  "Holm Central": {
-   "progress": 0,
-   "inspected": "2026-08-24",
-   "dld": [
-    4554
    ],
    "matched": true
   },
@@ -1262,19 +1414,19 @@
    ],
    "matched": true
   },
+  "10 Oxford": {
+   "progress": 100,
+   "inspected": "2026-11-20",
+   "dld": [
+    2837
+   ],
+   "matched": true
+  },
   "113 Residences": {
    "progress": 0,
    "inspected": "2026-06-11",
    "dld": [
     4503
-   ],
-   "matched": true
-  },
-  "Element": {
-   "progress": 0,
-   "inspected": "2026-09-19",
-   "dld": [
-    4574
    ],
    "matched": true
   },
@@ -1288,7 +1440,7 @@
   },
   "Chavelle by Imtiaz": {
    "progress": 0,
-   "inspected": "2026-01-20",
+   "inspected": "2026-12-08",
    "dld": [
     4360
    ],
@@ -1350,22 +1502,6 @@
    ],
    "matched": true
   },
-  "Tavora Grand": {
-   "progress": 0,
-   "inspected": "2026-11-09",
-   "dld": [
-    4368
-   ],
-   "matched": true
-  },
-  "Tavora Residences": {
-   "progress": 86.2,
-   "inspected": "2026-10-13",
-   "dld": [
-    3825
-   ],
-   "matched": true
-  },
   "Olivia Residences": {
    "progress": 38.2,
    "inspected": "2026-09-12",
@@ -1379,14 +1515,6 @@
    "inspected": "2026-07-28",
    "dld": [
     4434
-   ],
-   "matched": true
-  },
-  "Sea Mirror Residences": {
-   "progress": 10.4,
-   "inspected": "2026-08-21",
-   "dld": [
-    3273
    ],
    "matched": true
   },
@@ -1430,14 +1558,6 @@
    ],
    "matched": true
   },
-  "MAAK Residence": {
-   "progress": 0,
-   "inspected": "2025-11-05",
-   "dld": [
-    4187
-   ],
-   "matched": true
-  },
   "Primero Residences": {
    "progress": 21.1,
    "inspected": "2026-09-29",
@@ -1467,14 +1587,6 @@
    "inspected": "2026-10-22",
    "dld": [
     4061
-   ],
-   "matched": true
-  },
-  "Celeste": {
-   "progress": 0,
-   "inspected": "2026-09-23",
-   "dld": [
-    4586
    ],
    "matched": true
   },
@@ -1534,14 +1646,6 @@
    ],
    "matched": true
   },
-  "Native Haus": {
-   "progress": 0,
-   "inspected": "2026-09-28",
-   "dld": [
-    4535
-   ],
-   "matched": true
-  },
   "Chapter 02": {
    "progress": 2.1,
    "inspected": "2026-06-24",
@@ -1551,8 +1655,8 @@
    "matched": true
   },
   "Estrella by Nexus": {
-   "progress": 45.5,
-   "inspected": "2026-05-18",
+   "progress": 60,
+   "inspected": "2026-12-01",
    "dld": [
     3284
    ],
@@ -1567,8 +1671,8 @@
    "matched": true
   },
   "Olbia": {
-   "progress": 0,
-   "inspected": "2026-03-23",
+   "progress": 0.1,
+   "inspected": "2026-12-07",
    "dld": [
     3749
    ],
@@ -1591,8 +1695,8 @@
    "matched": true
   },
   "1WOOD Residence Phase 2 By Object 1": {
-   "progress": 0,
-   "inspected": "2026-02-27",
+   "progress": 3.8,
+   "inspected": "2026-11-24",
    "dld": [
     4435
    ],
@@ -1718,27 +1822,11 @@
    ],
    "matched": true
   },
-  "Seaside By Prestige One": {
-   "progress": 53,
-   "inspected": "2026-10-29",
-   "dld": [
-    3119
-   ],
-   "matched": true
-  },
   "Sunvale": {
    "progress": 1.3,
    "inspected": "2026-06-18",
    "dld": [
     4196
-   ],
-   "matched": true
-  },
-  "Bliss Tower": {
-   "progress": 92.5,
-   "inspected": "2026-09-15",
-   "dld": [
-    3545
    ],
    "matched": true
   },
@@ -1771,6 +1859,14 @@
    "inspected": "2026-10-13",
    "dld": [
     4305
+   ],
+   "matched": true
+  },
+  "Reef 995": {
+   "progress": 0,
+   "inspected": "2026-12-11",
+   "dld": [
+    4285
    ],
    "matched": true
   },
@@ -1838,27 +1934,11 @@
    ],
    "matched": true
   },
-  "Samana Barari Resort": {
-   "progress": 0,
-   "inspected": "2026-09-15",
-   "dld": [
-    4572
-   ],
-   "matched": true
-  },
   "Samana Downtown One": {
    "progress": 0,
    "inspected": "2026-07-13",
    "dld": [
     4507
-   ],
-   "matched": true
-  },
-  "Samana Eden Barari": {
-   "progress": 0,
-   "inspected": null,
-   "dld": [
-    4571
    ],
    "matched": true
   },
@@ -1903,26 +1983,10 @@
    "matched": true
   },
   "Avida Residences": {
-   "progress": 6.8,
-   "inspected": "2026-08-19",
+   "progress": 12.4,
+   "inspected": "2026-12-09",
    "dld": [
     4066
-   ],
-   "matched": true
-  },
-  "Aura Heights": {
-   "progress": 0,
-   "inspected": "2026-07-29",
-   "dld": [
-    4533
-   ],
-   "matched": true
-  },
-  "Enclave Greens": {
-   "progress": 0,
-   "inspected": "2026-03-23",
-   "dld": [
-    4420
    ],
    "matched": true
   },
@@ -2014,14 +2078,6 @@
    ],
    "matched": true
   },
-  "Lunara Tower": {
-   "progress": 0,
-   "inspected": "2026-11-10",
-   "dld": [
-    4623
-   ],
-   "matched": true
-  },
   "SquareX One": {
    "progress": 0,
    "inspected": "2025-12-22",
@@ -2038,27 +2094,11 @@
    ],
    "matched": true
   },
-  "11 Hills Park": {
-   "progress": 100,
-   "inspected": "2026-11-16",
-   "dld": [
-    3324
-   ],
-   "matched": true
-  },
   "Blossom 40": {
    "progress": 0,
    "inspected": "2026-09-04",
    "dld": [
     4205
-   ],
-   "matched": true
-  },
-  "Future Avenue Tower": {
-   "progress": 0,
-   "inspected": "2026-09-10",
-   "dld": [
-    4562
    ],
    "matched": true
   },
@@ -2071,8 +2111,8 @@
    "matched": true
   },
   "Sera Gardens": {
-   "progress": 0,
-   "inspected": "2026-04-03",
+   "progress": 0.3,
+   "inspected": "2026-12-08",
    "dld": [
     4455
    ],
@@ -2158,22 +2198,6 @@
    ],
    "matched": true
   },
-  "Manarina": {
-   "progress": 0,
-   "inspected": "2026-07-25",
-   "dld": [
-    4545
-   ],
-   "matched": true
-  },
-  "Zen Lagoons": {
-   "progress": 0,
-   "inspected": "2026-02-02",
-   "dld": [
-    4340
-   ],
-   "matched": true
-  },
   "Lawncrest": {
    "progress": 0,
    "inspected": "2026-06-03",
@@ -2198,17 +2222,9 @@
    ],
    "matched": true
   },
-  "Callista": {
-   "progress": 0,
-   "inspected": null,
-   "dld": [
-    4598
-   ],
-   "matched": true
-  },
   "Elanora": {
    "progress": 0,
-   "inspected": "2026-04-13",
+   "inspected": "2026-11-27",
    "dld": [
     4459
    ],
@@ -2224,7 +2240,7 @@
   },
   "Izel by Zoya": {
    "progress": 0,
-   "inspected": "2026-03-09",
+   "inspected": "2026-11-27",
    "dld": [
     4386
    ],
@@ -2232,23 +2248,23 @@
   },
   "Loriza by Zoya": {
    "progress": 0,
-   "inspected": "2026-09-04",
+   "inspected": "2026-11-27",
    "dld": [
     4558
    ],
    "matched": true
   },
   "Miorah by Zoya": {
-   "progress": 16.1,
-   "inspected": "2026-07-13",
+   "progress": 30.4,
+   "inspected": "2026-11-27",
    "dld": [
     4228
    ],
    "matched": true
   },
   "Nuve by Zoya": {
-   "progress": 0.8,
-   "inspected": "2026-07-13",
+   "progress": 2.6,
+   "inspected": "2026-11-27",
    "dld": [
     4290
    ],
