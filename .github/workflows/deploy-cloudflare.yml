@@ -18,7 +18,12 @@
 #              PF_API_KEY, PF_API_SECRET
 #   Variables: CLOUDFLARE_ACCOUNT_ID, NEXT_PUBLIC_SITE_URL,
 #              LISTINGS_FEED_URL, PF_LIVE_ONLY (optional),
-#              NEXT_PUBLIC_TURNSTILE_SITE_KEY (optional, the forms' bot check)
+#              NEXT_PUBLIC_TURNSTILE_SITE_KEY (optional, the forms' bot check),
+#              NEXT_PUBLIC_GA4_ID, NEXT_PUBLIC_GOOGLE_ADS_ID,
+#              NEXT_PUBLIC_GOOGLE_ADS_LEAD_LABEL, NEXT_PUBLIC_GOOGLE_ADS_WHATSAPP_LABEL,
+#              NEXT_PUBLIC_GOOGLE_ADS_CALL_LABEL (optional, see lib/analytics.ts)
+#              NEXT_PUBLIC_* values are baked in at build: after changing one, run
+#              this workflow (Actions → Deploy to Cloudflare → Run workflow).
 # Runtime secrets (RESEND_API_KEY, PORTAL_API_KEY, ...) are set on the Worker
 # in the Cloudflare dashboard; deploys keep them.
 name: Deploy to Cloudflare
@@ -133,6 +138,11 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+          NEXT_PUBLIC_GA4_ID: ${{ vars.NEXT_PUBLIC_GA4_ID }}
+          NEXT_PUBLIC_GOOGLE_ADS_ID: ${{ vars.NEXT_PUBLIC_GOOGLE_ADS_ID }}
+          NEXT_PUBLIC_GOOGLE_ADS_LEAD_LABEL: ${{ vars.NEXT_PUBLIC_GOOGLE_ADS_LEAD_LABEL }}
+          NEXT_PUBLIC_GOOGLE_ADS_WHATSAPP_LABEL: ${{ vars.NEXT_PUBLIC_GOOGLE_ADS_WHATSAPP_LABEL }}
+          NEXT_PUBLIC_GOOGLE_ADS_CALL_LABEL: ${{ vars.NEXT_PUBLIC_GOOGLE_ADS_CALL_LABEL }}
 
       # Remembers these listings as deployed, so the hourly checks skip them until they change.
       - name: Mark the listings as deployed
