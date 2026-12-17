@@ -5,7 +5,7 @@ import { offPlanPages } from '@/data/offPlan';
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'All Off-Plan Projects | Dubai Rapid Properties',
+  title: 'All Off-Plan Projects in Dubai | Dubai Rapid Properties',
   description:
     'Search Dubai off-plan projects by area, developer, price, bedrooms and handover date, with payment plans and launch prices from D|R|P.',
   path: '/off-plan/projects',

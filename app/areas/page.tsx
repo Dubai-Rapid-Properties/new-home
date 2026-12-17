@@ -15,7 +15,7 @@ import { unsplash } from '@/lib/media';
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'Dubai Area Guides | Dubai Rapid Properties',
+  title: 'Dubai Area Guides: Where to Buy & Rent | Dubai Rapid Properties',
   description:
     'Dubai area guides from D|R|P: price benchmarks, rental yields and lifestyle notes for Palm Jumeirah, Dubai Marina, Downtown and more.',
   path: '/areas',

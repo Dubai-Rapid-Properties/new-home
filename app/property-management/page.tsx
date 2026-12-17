@@ -10,7 +10,7 @@ import { propertyManagement as page } from '@/data/services';
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'Property Management | Dubai Rapid Properties',
+  title: 'Property Management in Dubai | Dubai Rapid Properties',
   description:
     'Property management in Dubai by D|R|P: letting, tenants, rent, maintenance and statements for long-term and holiday-home owners, handled by one team.',
   path: '/property-management',

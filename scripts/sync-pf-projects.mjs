@@ -38,6 +38,15 @@ const REFRESH_AFTER_MS = 6 * 24 * 3600_000;
 const CONCURRENCY = 4;
 /* A run that finds fewer than this many keeps the current file */
 const MIN_PROJECTS = 500;
+/*
+ * A project that drops out of the listing keeps its page while its own page on
+ * Property Finder still shows it off-plan: on 14 Dec 2026 the listing lost 517
+ * Dubai projects in one week, all still under construction, and their pages
+ * here went to 404. One whose page cannot be read is kept this many days.
+ */
+const MISSING_GRACE_DAYS = 28;
+/* Projects taken off the site, so their old addresses redirect (scripts/legacy-redirects.mjs) */
+const RETIRED = new URL('../data/market/pf-retired.json', import.meta.url);
 const ALL = process.argv.includes('--all');
 
 const log = (...a) => console.log('[pf-projects]', ...a);
@@ -268,9 +277,11 @@ async function main() {
       const i = next++;
       const item = offPlan[i];
       const before = known.get(item.id);
+      /* The project's address as the listing has it now (it can change) */
+      const path = item.shareUrl.replace('/en/new-projects/', '');
       if (fresh(before)) {
         /* Keep the details; take the listing's current price, date and phase */
-        out[i] = { ...before, ...pick(record(item, null)) };
+        out[i] = { ...before, ...pick(record(item, null)), path };
         continue;
       }
       try {
@@ -279,7 +290,7 @@ async function main() {
         fetched++;
       } catch (err) {
         failed++;
-        out[i] = before ?? record(item, null);
+        out[i] = before ? { ...before, path } : record(item, null);
         log(`kept old details: ${err.message}`);
       }
       if ((fetched + failed) % 100 === 0) log(`details ${fetched + failed}…`);
@@ -288,10 +299,88 @@ async function main() {
   }
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
 
-  const projects = out.filter((p) => p?.name).sort((a, b) => a.path.localeCompare(b.path));
-  await writeFile(OUT, serialise(new Date().toISOString().slice(0, 10), projects));
-  log(`wrote ${projects.length} projects (${fetched} pages read, ${failed} failed)`);
+  const today = new Date().toISOString().slice(0, 10);
+  const listed = out.filter((p) => p?.name);
+  const listedIds = new Set(listed.map((p) => p.id));
+  const completedIds = new Set(items.filter((p) => p.constructionPhase === 'completed').map((p) => p.id));
+  const retired = [];
+
+  /* Projects the listing no longer shows: each one's own page decides */
+  let checked = 0;
+  for (const before of current.projects) {
+    if (listedIds.has(before.id)) continue;
+    if (completedIds.has(before.id)) {
+      retired.push(before);
+      continue;
+    }
+    let props;
+    try {
+      props = await nextData(`/en/new-projects/${before.path}`);
+    } catch (err) {
+      /* Could not read it: keep it for a while rather than lose a live page */
+      const since = before.missingSince ?? today;
+      const days = (Date.parse(today) - Date.parse(since)) / 86_400_000;
+      if (days < MISSING_GRACE_DAYS) listed.push({ ...before, missingSince: since });
+      else retired.push(before);
+      log(`unlisted, page not read (${err.message}); ${days < MISSING_GRACE_DAYS ? 'kept' : 'retired'}`);
+      continue;
+    }
+    checked++;
+    const detail = props?.detailResult;
+    if (!detail || detail.constructionPhase === 'completed') {
+      retired.push(before);
+      continue;
+    }
+    /* Still on sale: refresh it from its page; the listing's fields it lacks stay as they were */
+    const fresh = record({ id: before.id, shareUrl: `/en/new-projects/${before.path}` }, detail);
+    const kept = { ...before, ...Object.fromEntries(Object.entries(fresh).filter(([, v]) => v != null && v !== '' && !(Array.isArray(v) && !v.length))) };
+    delete kept.missingSince;
+    listed.push(kept);
+    await sleep(300);
+  }
+  if (checked) log(`${checked} unlisted projects checked on their own page`);
+
+  /* A project whose address changed: the old one goes to the new page */
+  const byId = new Map(listed.map((p) => [p.id, p]));
+  for (const before of current.projects) {
+    const now = byId.get(before.id);
+    if (now && now.path !== before.path) retired.push({ ...before, movedTo: now.path });
+  }
+
+  const projects = listed.sort((a, b) => a.path.localeCompare(b.path));
+  await writeFile(OUT, serialise(today, projects));
+  await saveRetired(retired, projects, today);
+  log(`wrote ${projects.length} projects (${fetched} pages read, ${failed} failed); ${retired.length} retired`);
 }
+
+/** Adds this run's retired projects to data/market/pf-retired.json; any back on the site leave it. */
+async function saveRetired(retired, projects, today) {
+  let file = { projects: [] };
+  try {
+    file = JSON.parse(await readFile(RETIRED, 'utf8'));
+  } catch {
+    /* first run */
+  }
+  const live = new Set(projects.map((p) => p.path));
+  const byPath = new Map(file.projects.map((r) => [r.path, r]));
+  for (const p of retired) {
+    byPath.set(p.path, {
+      path: p.path,
+      name: p.name,
+      developer: p.developer ?? null,
+      retired: today,
+      ...(p.movedTo ? { movedTo: p.movedTo } : {}),
+    });
+  }
+  const rows = [...byPath.values()].filter((r) => !live.has(r.path)).sort((a, b) => a.path.localeCompare(b.path));
+  await writeFile(
+    RETIRED,
+    `{"note":${JSON.stringify(RETIRED_NOTE)},"projects":[\n${rows.map((r) => JSON.stringify(r)).join(',\n')}\n]}\n`,
+  );
+}
+
+const RETIRED_NOTE =
+  'Off-plan projects taken off the site (scripts/sync-pf-projects.mjs). Their old /off-plan/<slug> addresses redirect to the new page (movedTo) or to the developer\'s projects (scripts/legacy-redirects.mjs).';
 
 /** One project per line, so a refresh shows as a readable diff */
 const serialise = (synced, projects) =>

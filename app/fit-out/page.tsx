@@ -11,7 +11,7 @@ import { fitOut as page } from '@/data/services';
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'Fit Out | Dubai Rapid Properties',
+  title: 'Fit-Out Company in Dubai: Turnkey Home Fit-Out | Dubai Rapid Properties',
   description:
     'Turnkey fit-out in Dubai, from shell-and-core handover to a finished, rent-ready home: design, approvals and construction managed by one team.',
   path: '/fit-out',

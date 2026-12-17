@@ -12,7 +12,7 @@ import WhatsAppFloat from '@/components/WhatsAppFloat';
 import CompareTray from '@/components/properties/CompareTray';
 
 export const metadata = pageMeta({
-  title: 'Dubai Rapid Properties | Dubai Real Estate. Global Perspective.',
+  title: 'Real Estate Agency in Dubai: Buy, Sell & Rent | Dubai Rapid Properties',
   description:
     'Dubai real estate agency on Palm Jumeirah since 2007: ready and off-plan property for sale and rent, holiday homes, property management and furnishing.',
   path: '/',

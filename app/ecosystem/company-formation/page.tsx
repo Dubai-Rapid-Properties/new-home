@@ -9,7 +9,7 @@ import { companyFormation as page } from '@/data/ecosystem';
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'Company Formation | Dubai Rapid Properties',
+  title: 'Company Formation in Dubai for Property Investors | Dubai Rapid Properties',
   description:
     'Free-zone, offshore and mainland company structures for investors who hold Dubai property through a company, set up alongside the purchase.',
   path: '/ecosystem/company-formation',

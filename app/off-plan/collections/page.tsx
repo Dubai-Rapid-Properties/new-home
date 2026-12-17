@@ -10,7 +10,7 @@ import { collectionHref, offPlanCollections, offPlanPages, signatureProjects } f
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'Investment Collections | Dubai Rapid Properties',
+  title: 'Best Off-Plan Investments in Dubai | Dubai Rapid Properties',
   description:
     'Dubai off-plan shortlists chosen by D|R|P: luxury homes, townhouses and villas, ROI and capital growth, and projects under AED 1.5M.',
   path: '/off-plan/collections',

@@ -8,7 +8,7 @@ import { unsplash } from '@/lib/media';
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'Construction Tracker | Dubai Rapid Properties',
+  title: 'Dubai Off-Plan Construction Tracker | Dubai Rapid Properties',
   description:
     'Construction progress for Dubai off-plan projects from their latest site inspections, checked every Monday.',
   path: '/off-plan/construction-tracker',

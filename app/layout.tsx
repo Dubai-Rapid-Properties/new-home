@@ -23,7 +23,7 @@ const body = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'Dubai Rapid Properties | Dubai Real Estate. Global Perspective.',
+  title: 'Real Estate Agency in Dubai: Buy, Sell & Rent | Dubai Rapid Properties',
   description: site.tagline,
   metadataBase: new URL(siteUrl),
   /* app/icon.png and app/apple-icon.png are picked up by Next */
