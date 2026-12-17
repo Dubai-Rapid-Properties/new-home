@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import { turnstileToken } from './turnstile';
+import { trackSent } from './analytics';
 
 export type EnquiryData = Record<string, unknown>;
 
@@ -41,6 +42,7 @@ export function useEnquiry() {
       submissionId.current ??= newId();
       await sendEnquiry(data, file, submissionId.current);
       submissionId.current = null;
+      trackSent(String(data.form ?? 'website'));
       return true;
     } catch {
       setFailed(true);

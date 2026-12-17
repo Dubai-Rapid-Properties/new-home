@@ -12,6 +12,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, Check } from 'lucide-react';
 import type { LeadFormConfig, LeadStep } from '@/data/leadPages';
 import { useEnquiry } from '@/lib/enquiry';
+import { track } from '@/lib/analytics';
 import { DEFAULT_DIAL, normalisePhone, phoneError } from '@/lib/phone';
 import AreaCombobox from './ui/AreaCombobox';
 import PhoneField from './ui/PhoneField';
@@ -80,6 +81,7 @@ export default function LeadForm({ config, context, density = 'regular', classNa
     setErrors({});
     focusPending.current = true;
     setStepIndex(next);
+    if (next > stepIndex) track('form_step', { form_id: config.formId, step_number: next + 1, step_name: steps[next]?.id ?? steps[next]?.kind });
   };
 
   /** Moves focus to the new heading and brings the card back into view on mobile. */
@@ -434,6 +436,7 @@ export default function LeadForm({ config, context, density = 'regular', classNa
             transition={{ duration: reduce ? 0 : 0.3 }}
             onSubmit={onSubmit}
             noValidate
+            data-form-id={config.formId}
             aria-labelledby={headingId}
             className="overflow-x-clip"
           >
