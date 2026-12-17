@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { Mail, MessageCircle, Phone } from 'lucide-react';
 import SiteShell from '@/components/layout/SiteShell';
 import PropertyCard from '@/components/PropertyCard';
@@ -7,7 +7,7 @@ import FormSection from '@/components/sections/FormSection';
 import Reveal from '@/components/ui/Reveal';
 import SectionHeading from '@/components/ui/SectionHeading';
 import SmartLink from '@/components/ui/SmartLink';
-import { getTeamMember, managementMessage, memberContact, team, teamHref, teamMemberForAgent } from '@/data/company';
+import { findMovedTeamMember, getTeamMember, managementMessage, memberContact, team, teamHref, teamMemberForAgent } from '@/data/company';
 import { contactStep, type LeadFormConfig } from '@/data/leadPages';
 import { listings, toPropertyCard } from '@/data/properties';
 import { clip, pageMeta } from '@/lib/seo';
@@ -15,7 +15,8 @@ import { clip, pageMeta } from '@/lib/seo';
 /** Next 16: route params arrive as a Promise and must be awaited. */
 type PageProps = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
+/* Unknown addresses reach the page, so an old one can redirect to where the person is now */
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return team.map((m) => ({ slug: m.slug }));
@@ -36,8 +37,14 @@ const actionClass =
   'inline-flex h-12 items-center gap-2.5 border px-6 text-[11px] font-medium uppercase tracking-eyebrow transition-colors duration-300';
 
 export default async function Page({ params }: PageProps) {
-  const member = getTeamMember((await params).slug);
-  if (!member) notFound();
+  const { slug } = await params;
+  const member = getTeamMember(slug);
+  if (!member) {
+    /* Their name changed in the portal, and their address with it */
+    const moved = findMovedTeamMember(slug);
+    if (moved) permanentRedirect(teamHref(moved));
+    notFound();
+  }
 
   const firstName = member.name.split(' ')[0];
   const reach = memberContact(member);

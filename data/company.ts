@@ -167,6 +167,20 @@ export const team: TeamMember[] = allTeam.filter((m) => m.showOnAbout !== false)
 
 export const teamHref = (m: TeamMember) => `/about/team/${m.slug}`;
 export const getTeamMember = (slug: string) => team.find((m) => m.slug === slug);
+
+/**
+ * The person an old profile address belonged to, after their name (and so
+ * their address) changed in the portal: a past spelling of their name, or the
+ * only team member with that first name. Undefined when it cannot be told.
+ */
+export const findMovedTeamMember = (slug: string): TeamMember | undefined => {
+  const named = team.find((m) => toSlug(m.name) === slug || m.agentNames?.some((n) => toSlug(n) === slug));
+  if (named) return named;
+  const first = slug.split('-')[0];
+  if (!first) return undefined;
+  const sameFirst = team.filter((m) => m.slug.split('-')[0] === first);
+  return sameFirst.length === 1 ? sameFirst[0] : undefined;
+};
 /** Whether the person has an About profile page to link to */
 export const hasProfile = (m: TeamMember) => m.showOnAbout !== false;
 
