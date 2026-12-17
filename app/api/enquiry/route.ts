@@ -26,6 +26,9 @@
  * (Cloudflare → Turnstile); the browser half is lib/turnstile.ts.
  *
  * The visitor sees success when either the email or the portal got the enquiry.
+ * Failed steps are retried where that cannot make a duplicate, repeats of the
+ * same submission are recognised, and staff are alerted when a step still
+ * fails: see lib/enquiryDelivery.ts (ALERT_TO, ALERT_WEBHOOK_URL).
  *
  * The market-report form also emails the report to the visitor (data/marketReport.ts).
  * That email is sent from ENQUIRY_FROM (or REPORT_FROM) and, like every email to a
@@ -39,6 +42,15 @@ export const runtime = 'nodejs';
 import { after } from 'next/server';
 import { marketReport } from '@/data/marketReport';
 import { siteUrl } from '@/lib/siteUrl';
+import {
+  alreadyDelivered,
+  cleanSubmissionId,
+  markDelivered,
+  saveToPortal,
+  sendAlert,
+  sendEmail,
+  type PortalResult,
+} from '@/lib/enquiryDelivery';
 
 const TO = process.env.ENQUIRY_TO || 'office@dubairapidproperties.com';
 const FROM = process.env.ENQUIRY_FROM || 'D|R|P Website <onboarding@resend.dev>';
@@ -165,25 +177,6 @@ async function botCheck(req: Request, token: FormDataEntryValue | null): Promise
 
 const fail = (status: number, error: string) => Response.json({ ok: false, error }, { status });
 
-/** Saves the enquiry as a lead in the portal. True when it is there (or the portal skips this form). */
-async function saveToPortal(data: Record<string, unknown>): Promise<boolean> {
-  const key = process.env.PORTAL_API_KEY;
-  if (!key) return false;
-  try {
-    const res = await fetch(PORTAL_URL, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!res.ok) console.error('[enquiry] the portal did not save the lead', res.status, (await res.text()).slice(0, 300));
-    return res.ok;
-  } catch (error) {
-    console.error('[enquiry] the portal could not be reached', error instanceof Error ? error.message : error);
-    return false;
-  }
-}
-
 const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'];
 
 /**
@@ -241,9 +234,6 @@ export async function POST(req: Request) {
     return fail(400, 'bad-body');
   }
 
-  const check = await botCheck(req, form.get('cf-turnstile-response'));
-  if (check !== 'passed') console.warn(`[enquiry] bot check ${check}: delivered, marked`);
-
   const raw = form.get('data');
   if (typeof raw !== 'string' || raw.length > MAX_DATA) return fail(400, 'bad-data');
   let data: Record<string, unknown>;
@@ -253,6 +243,14 @@ export async function POST(req: Request) {
     return fail(400, 'bad-data');
   }
   if (!data || typeof data !== 'object' || Array.isArray(data)) return fail(400, 'bad-data');
+
+  /* The same submission again (a second press after a dropped connection): already with DRP */
+  const submissionId = cleanSubmissionId(data.submissionId) ?? crypto.randomUUID();
+  data.submissionId = submissionId;
+  if (await alreadyDelivered(submissionId)) return Response.json({ ok: true });
+
+  const check = await botCheck(req, form.get('cf-turnstile-response'));
+  if (check !== 'passed') console.warn(`[enquiry] bot check ${check}: delivered, marked`);
 
   const email = String(data.email ?? '').trim();
   const phone = String(data.phone ?? '').trim();
@@ -306,31 +304,59 @@ ${attachments.length ? `<p style="font-size:14px;margin-top:20px">📎 <strong>$
     after(() => sendToDrpOs(enquiry, drpOsToken));
   }
 
-  const saved = await saveToPortal(data);
-
+  const portal = await saveToPortal(PORTAL_URL, data, submissionId);
+  const saved = portal === 'saved';
   const key = process.env.RESEND_API_KEY;
+  const firstName = name.split(/\s+/)[0];
+  const alert = (problem: string, withLead: boolean) =>
+    after(() =>
+      sendAlert({
+        problem,
+        id: submissionId,
+        form: formName,
+        firstName,
+        ...(withLead && { lead: { Name: name, Phone: phone, Email: email, Page: String(data.page ?? '') } }),
+        ...(key && { resend: { url: RESEND_URL, key, from: FROM } }),
+      }),
+    );
+
   if (!key) {
     console.error('[enquiry] RESEND_API_KEY is not set — enquiry not emailed');
+    if (!saved) alert('reached neither the portal nor the inbox (email is not set up)', true);
     return saved ? Response.json({ ok: true }) : fail(503, 'not-configured');
   }
 
-  const res = await fetch(RESEND_URL, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
+  /* Staff are told on the email itself when the portal does not have the lead */
+  const portalNote: Partial<Record<PortalResult, [string, string]>> = {
+    failed: ['[Not in portal] ', 'NOT saved in the portal. Please add it by hand.'],
+    unknown: ['[Check portal] ', 'The portal did not confirm it saved this lead. Please check before adding it by hand.'],
+  };
+  const note = portalNote[portal];
+  const flagged = note
+    ? {
+        html: html.replace('<table', `<p style="background:#fdecea;color:#8a1c12;padding:10px 12px;font-size:14px">⚠️ ${escape(note[1])}</p>\n<table`),
+        text: `⚠️ ${note[1]}\n\n${text}`,
+      }
+    : { html, text };
+
+  const emailed = await sendEmail(
+    RESEND_URL,
+    key,
+    {
       from: FROM,
       to: [TO],
       ...(EMAIL.test(email) ? { reply_to: email } : {}),
-      subject: `${check === 'failed' ? '[Possible spam] ' : check === 'unchecked' ? '[Unverified] ' : ''}Website enquiry: ${formName} — ${name}`.slice(0, 200),
-      html,
-      text,
+      subject: `${note ? note[0] : ''}${check === 'failed' ? '[Possible spam] ' : check === 'unchecked' ? '[Unverified] ' : ''}Website enquiry: ${formName} — ${name}`.slice(0, 200),
+      ...flagged,
       ...(attachments.length ? { attachments } : {}),
-    }),
-  });
+    },
+    submissionId,
+  );
 
-  if (!res.ok) {
-    console.error('[enquiry] Resend refused the email', res.status, (await res.text()).slice(0, 300));
-    if (!saved) return fail(502, 'send-failed');
-  }
+  if (note) alert(portal === 'failed' ? 'not saved in the portal' : 'the portal did not confirm the save', !emailed);
+  if (!emailed) alert(saved ? 'the office email was not sent (the lead is in the portal)' : 'the office email was not sent', !saved);
+
+  if (!emailed && !saved) return fail(502, 'send-failed');
+  await markDelivered(submissionId);
   return Response.json({ ok: true });
 }
