@@ -10,15 +10,16 @@
  * visitor sees it where they are looking. If the check cannot start (an ad
  * blocker, a strict network, Cloudflare down), the enquiry is sent without it
  * after QUIET_WAIT and arrives marked unverified, rather than leaving the
- * visitor staring at "Sending…".
+ * visitor staring at "Sending…". The same happens when the box is showing and
+ * nobody ticks it within SOLVE_WAIT.
  */
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
 const SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 /** How long to wait for a token, or for the box to appear, before sending unverified */
 export const QUIET_WAIT = 8_000;
-/** Once the box is showing, time for the visitor to tick it */
-const SOLVE_WAIT = 90_000;
+/** Once the box is showing, time for the visitor to tick it before the enquiry goes unverified */
+export const SOLVE_WAIT = 20_000;
 
 type Turnstile = {
   render: (el: HTMLElement, options: Record<string, unknown>) => string;
@@ -84,15 +85,19 @@ function placeHost(host: HTMLElement) {
   else row.after(host);
 }
 
-/** A fresh token for one submission, or null when the check is off or could not run. */
-export async function turnstileToken(): Promise<string | null> {
+/**
+ * A fresh token for one submission, or null when the check is off, could not
+ * run, or `signal` was aborted (the enquiry has been sent another way).
+ */
+export async function turnstileToken(signal?: AbortSignal): Promise<string | null> {
   if (!SITE_KEY || typeof window === 'undefined') return null;
   const started = Date.now();
   const turnstile = await Promise.race([
     load(),
     new Promise<null>((resolve) => window.setTimeout(() => resolve(null), QUIET_WAIT)),
+    new Promise<null>((resolve) => signal?.addEventListener('abort', () => resolve(null), { once: true })),
   ]);
-  if (!turnstile) return null;
+  if (!turnstile || signal?.aborted) return null;
 
   return new Promise((resolve) => {
     const host = document.createElement('div');
@@ -120,6 +125,7 @@ export async function turnstileToken(): Promise<string | null> {
     };
     /* Whatever time the script took to load counts towards the quiet wait */
     let timer = window.setTimeout(() => done(null), Math.max(1_000, QUIET_WAIT - (Date.now() - started)));
+    signal?.addEventListener('abort', () => done(null), { once: true });
 
     try {
       id = turnstile.render(box, {
