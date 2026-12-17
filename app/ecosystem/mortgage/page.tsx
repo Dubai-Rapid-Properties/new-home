@@ -9,7 +9,7 @@ import { mortgage as page } from '@/data/ecosystem';
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'Mortgage Assistance | Dubai Rapid Properties',
+  title: 'Mortgage in Dubai for Residents & Non-Residents | Dubai Rapid Properties',
   description:
     'Dubai mortgage assistance for residents and non-residents: pre-approval, rate comparison across UAE lenders and the paperwork handled with your purchase.',
   path: '/ecosystem/mortgage',

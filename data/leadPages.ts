@@ -119,7 +119,7 @@ export const contactStep = (
 /* -------------------------------------------------------------------------- */
 
 export const listYourProperty = {
-  metaTitle: 'List Your Property with D|R|P | Dubai Rapid Properties',
+  metaTitle: 'Sell or Rent Out Your Property in Dubai | Dubai Rapid Properties',
   hero: {
     eyebrow: 'List with D|R|P',
     heading: 'List Your Property with D|R|P',
@@ -167,7 +167,7 @@ export const listYourProperty = {
 /* -------------------------------------------------------------------------- */
 
 export const propertyValuation = {
-  metaTitle: 'Property Valuation | Dubai Rapid Properties',
+  metaTitle: 'Property Valuation in Dubai | Dubai Rapid Properties',
   hero: {
     eyebrow: 'Property Valuation',
     heading: 'Know What Your Property Is Worth',

@@ -12,7 +12,7 @@ import { furnishings, interiorDesign as page, whyItMatters } from '@/data/servic
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'D|R|P Furnishing | Dubai Rapid Properties',
+  title: 'Furnishing & Interior Design in Dubai | D|R|P Furnishing',
   description:
     'D|R|P Furnishing: concept, sourcing and styling for Dubai homes being prepared to live in, to let or to sell, from furnishing packages to full design.',
   path: '/drp-furnishing',

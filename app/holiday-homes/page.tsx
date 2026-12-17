@@ -10,7 +10,7 @@ import { holidayHomes as page } from '@/data/services';
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'Holiday Homes | Dubai Rapid Properties',
+  title: 'Holiday Homes in Dubai: Stays & Owner Management | Dubai Rapid Properties',
   description:
     'Licensed holiday homes in Dubai across Palm Jumeirah, Dubai Marina and Downtown, for guests looking for a home and owners looking for returns.',
   path: '/holiday-homes',

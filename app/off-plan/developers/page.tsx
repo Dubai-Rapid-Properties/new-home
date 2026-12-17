@@ -8,7 +8,7 @@ import { developerNetwork as page, developers, featuredDevelopers, otherDevelope
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'Developer Network | Dubai Rapid Properties',
+  title: 'Dubai Property Developers & Their Off-Plan Projects | Dubai Rapid Properties',
   description:
     'Dubai’s leading property developers and the off-plan projects available from each of them through D|R|P.',
   path: '/off-plan/developers',

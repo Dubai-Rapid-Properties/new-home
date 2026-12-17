@@ -23,7 +23,7 @@ export type CarPhoto = { src: string; alt: string };
 const photo = (file: string, alt: string): CarPhoto => ({ src: `/images/car-fleet/${file}`, alt });
 
 export const carFleet = {
-  metaTitle: 'Car Fleet | Dubai Rapid Properties',
+  metaTitle: 'Car Fleet for Owners & Guests in Dubai | Dubai Rapid Properties',
   hero: {
     eyebrow: 'D|R|P Car Fleet',
     heading: 'Mobility, Part of\nthe D|R|P Experience',
