@@ -13,6 +13,9 @@ const slugify = (s) =>
 
 /* The Holiday Homes website, where the homes are listed and booked (data/external.ts) */
 const STAY = 'https://stay.dubairapidproperties.com';
+/* Old booking-engine pages: the stay site's collection and booking look-up, not its home page (Google treats a redirect to a home page as a broken link) */
+const STAY_EXPLORE = `${STAY}/explore`;
+const STAY_BOOKING = `${STAY}/booking`;
 
 /*
  * The holiday homes the old site listed under /accommodation/<slug>, each with
@@ -82,7 +85,6 @@ const PAGES = {
   '/contact-us': '/contact',
   '/terms-condition': '/terms',
   '/privacy-policy': '/privacy',
-  '/construction-updates': '/off-plan/construction-tracker',
   '/projects-drp': '/off-plan/projects',
   '/drp-project-details': '/off-plan/projects',
   '/drp-marina-vista': '/off-plan/projects',
@@ -98,13 +100,13 @@ const PAGES = {
   '/holiday-home': '/holiday-homes',
   '/pre-summer-offer': '/holiday-homes',
   '/shop': '/holiday-homes',
-  '/accommodations': STAY,
-  '/search-results': STAY,
-  '/search-availability': STAY,
-  '/booking-cancellation': STAY,
+  '/accommodations': STAY_EXPLORE,
+  '/search-results': STAY_EXPLORE,
+  '/search-availability': STAY_EXPLORE,
+  '/booking-cancellation': STAY_BOOKING,
   '/drp-magazine': '/news',
   '/news-blogs': '/news',
-  '/test-form-to-bitrix': '/',
+  '/test-form-to-bitrix': '/contact',
   '/interior-design-detail/signature-package': '/drp-furnishing#packages',
   '/interior-design-detail/essentials-package': '/drp-furnishing#packages',
   '/new-projects': '/off-plan/projects',
@@ -112,7 +114,52 @@ const PAGES = {
   '/properties/feed': '/properties',
   /* The Wave Crest villa's old address; its page is now the landing page */
   '/properties/exclusive-5-bedroom-luxurious-frond-villa': '/properties/jebel-ali-villa',
+  /* Old addresses still asked for, from Cloudflare's 404 log (16 Nov - 17 Dec 2026) */
+  '/new': '/off-plan/latest-launches',
+  '/team': '/about#team',
+  '/teams': '/about#team',
+  '/agent': '/about#team',
+  '/en/team': '/about#team',
+  '/en/our-team': '/about#team',
+  '/en/agents': '/about#team',
+  '/contactus': '/contact',
+  '/contact_us': '/contact',
+  '/contacte': '/contact',
+  '/contact-3': '/contact',
+  '/contact.html': '/contact',
+  '/contact-us.html': '/contact',
+  '/contactus.html': '/contact',
+  '/contact-us/contact-us': '/contact',
+  '/en/contact': '/contact',
+  '/en/contact-us': '/contact',
+  '/feedback': '/contact',
+  '/forms': '/contact',
+  '/my-account': '/owner-portal',
+  '/my-account/lost-password': '/owner-portal',
+  '/en/home': '/',
+  '/en/index.html': '/',
+  '/buy': '/properties',
+  '/careers-home': '/careers',
+  /* Property Finder projects taken off the site on purpose (PF_HIDDEN in data/offPlan.ts) */
+  '/off-plan/tivano': '/off-plan/projects',
+  '/off-plan/ventone': '/off-plan/projects',
+  /* Old holiday homes no longer on the stay site: the area they were in */
+  '/holiday-homes/spectacular-signature-villa-sea-view-superb-location': `${STAY}/areas/palm-jumeirah`,
+  '/holiday-homes/4-br-luxury-villa-private-beach-upgraded': `${STAY}/areas/palm-jumeirah`,
+  '/holiday-homes/magnificent-signature-villa-sea-view': `${STAY}/areas/palm-jumeirah`,
+  '/holiday-homes/five-palm-residences': `${STAY}/areas/palm-jumeirah`,
 };
+
+/* Old listing addresses from the 404 log, sent on only while no listing has the slug */
+const OLD_LISTINGS = [
+  'stunning-studio-sea-view-spacious',
+  'premium-waterfront-1br-distressed-deal',
+  'spacious-layout-largest-1br-prime-location',
+  'samana-barari-lagoons-dubailand',
+];
+
+/* Old team pages from the 404 log, sent on only while nobody on the team has the slug */
+const OLD_TEAM = ['jason-pai', 'jason'];
 
 /* Whole sections, after the exact matches above */
 const SECTIONS = {
@@ -128,18 +175,51 @@ const SECTIONS = {
   '/agents-detail': '/about#team',
   '/teams-detail': '/about#team',
   '/interior-design-detail': '/drp-furnishing',
-  '/accommodation': STAY,
-  '/accommodation-category': STAY,
-  '/accommodation-facility': STAY,
-  '/booking-confirmation': STAY,
+  '/accommodation': STAY_EXPLORE,
+  '/accommodation-category': STAY_EXPLORE,
+  '/accommodation-facility': STAY_EXPLORE,
+  '/booking-confirmation': STAY_BOOKING,
   '/mphb_template': '/holiday-homes',
   '/product': '/holiday-homes',
   '/product-category': '/holiday-homes',
   '/product-tag': '/holiday-homes',
   '/register': '/owner-portal',
-  '/yith_booking_service': STAY,
+  '/yith_booking_service': STAY_EXPLORE,
   '/category': '/news',
+  '/construction-updates': '/off-plan/construction-tracker',
+  '/form': '/contact',
+  '/feed': '/news',
+  '/properties/page': '/properties',
 };
+
+/**
+ * Off-plan projects taken off the site (data/market/pf-retired.json, kept by
+ * scripts/sync-pf-projects.mjs): their old pages go to the project's new
+ * address, else to that developer's projects. A slug the site still has a page
+ * for is never redirected: a redirect would hide the page.
+ */
+function retiredProjects(drpSlugs) {
+  const live = new Set(drpSlugs);
+  for (const p of json('market/pf-projects.json').projects) {
+    const [dev, slug] = p.path.split('/');
+    live.add(slug);
+    live.add(`${slug}-${dev}`);
+  }
+  const curated = readFileSync(new URL('../data/curatedProjects.ts', import.meta.url), 'utf8');
+  for (const m of curated.matchAll(/slug: '([a-z0-9-]+)'/g)) live.add(m[1]);
+
+  const out = {};
+  for (const r of json('market/pf-retired.json').projects) {
+    const slug = r.path.split('/')[1];
+    if (live.has(slug)) continue;
+    out[`/off-plan/${slug}`] = r.movedTo
+      ? `/off-plan/${r.movedTo.split('/')[1]}`
+      : r.developer
+        ? `/off-plan/projects?developer=${slugify(r.developer)}`
+        : '/off-plan/projects';
+  }
+  return out;
+}
 
 export function legacyRedirects() {
   const legacy = json('legacy/wordpress-urls.json');
@@ -182,6 +262,10 @@ export function legacyRedirects() {
   }
   /* Agent profiles were keyed by name */
   for (const s of teamSlugs) exact[`/agents-detail/${s}`] = `/about/team/${s}`;
+
+  for (const s of OLD_LISTINGS) if (!listings.has(s)) exact[`/properties/${s}`] = '/properties';
+  for (const s of OLD_TEAM) if (!teamSlugs.has(s)) exact[`/about/team/${s}`] = '/about#team';
+  Object.assign(exact, retiredProjects(projects));
 
   for (const s of STAY_HOMES) {
     exact[`/accommodation/${s}`] = `${STAY}/property/${s}`;
