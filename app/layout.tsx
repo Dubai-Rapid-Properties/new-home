@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Cormorant_Garamond, Inter } from 'next/font/google';
 import { site } from '@/data/homepage';
 import TvMode from '@/components/TvMode';
+import Tracking from '@/components/Tracking';
 import { Analytics } from '@vercel/analytics/next';
 import JsonLd from '@/components/JsonLd';
 import { organisation, website } from '@/lib/structuredData';
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <TvMode />
+        <Tracking />
         <JsonLd data={organisation()} />
         <JsonLd data={website()} />
         {/* Vercel Web Analytics: cookieless page views, switched on in the Vercel project.
