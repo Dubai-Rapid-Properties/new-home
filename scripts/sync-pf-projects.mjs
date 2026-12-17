@@ -307,6 +307,7 @@ async function main() {
 
   /* Projects the listing no longer shows: each one's own page decides */
   let checked = 0;
+  let kept404 = 0;
   for (const before of current.projects) {
     if (listedIds.has(before.id)) continue;
     if (completedIds.has(before.id)) {
@@ -327,8 +328,20 @@ async function main() {
     }
     checked++;
     const detail = props?.detailResult;
-    if (!detail || detail.constructionPhase === 'completed') {
+    if (detail?.constructionPhase === 'completed') {
       retired.push(before);
+      continue;
+    }
+    if (!detail) {
+      /*
+       * Property Finder took the page down. That only means they stopped
+       * listing it: a project still being built keeps its page here (its
+       * enquiries come in all the same) until it is due or past due.
+       */
+      if (stillBuilding(before, today)) {
+        listed.push({ ...before, missingSince: before.missingSince ?? today });
+        kept404++;
+      } else retired.push(before);
       continue;
     }
     /* Still on sale: refresh it from its page; the listing's fields it lacks stay as they were */
@@ -338,7 +351,7 @@ async function main() {
     listed.push(kept);
     await sleep(300);
   }
-  if (checked) log(`${checked} unlisted projects checked on their own page`);
+  if (checked) log(`${checked} unlisted projects checked on their own page; ${kept404} gone from Property Finder but still being built, kept`);
 
   /* A project whose address changed: the old one goes to the new page */
   const byId = new Map(listed.map((p) => [p.id, p]));
@@ -352,6 +365,13 @@ async function main() {
   await saveRetired(retired, projects, today);
   log(`wrote ${projects.length} projects (${fetched} pages read, ${failed} failed); ${retired.length} retired`);
 }
+
+/**
+ * True while a project isn't finished: not marked completed, and its
+ * delivery date (if it has one) hasn't passed.
+ */
+const stillBuilding = (p, today) =>
+  p.phase !== 'completed' && (!p.deliveryDate || p.deliveryDate >= today);
 
 /** Adds this run's retired projects to data/market/pf-retired.json; any back on the site leave it. */
 async function saveRetired(retired, projects, today) {
