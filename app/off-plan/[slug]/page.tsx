@@ -6,6 +6,7 @@ import ListingGallery from '@/components/properties/ListingGallery';
 import PropertyMap from '@/components/properties/PropertyMap';
 import { ListingMortgage } from '@/components/ecosystem/MortgageCalculator';
 import FormSection from '@/components/sections/FormSection';
+import ProjectContact from '@/components/offplan/ProjectContact';
 import ArrowLink from '@/components/ui/ArrowLink';
 import Reveal from '@/components/ui/Reveal';
 import SectionHeading from '@/components/ui/SectionHeading';
@@ -218,7 +219,9 @@ export default async function Page({ params }: PageProps) {
         intro={project.description[0].length > 260 ? `${project.description[0].slice(0, 250).replace(/\s+\S*$/, '')}…` : project.description[0]}
         image={project.image}
         imageAlt={project.alt}
-      />
+      >
+        <ProjectContact project={project.name} />
+      </PageHero>
 
       {/* ---------- Key facts ---------- */}
       <section aria-label="Key facts" className="border-b border-line bg-white">
