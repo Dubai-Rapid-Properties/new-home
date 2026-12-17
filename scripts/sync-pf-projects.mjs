@@ -60,6 +60,8 @@ const MAX_REMOVALS = 20;
 const ALLOW_REMOVALS = process.argv.includes('--allow-removals') || process.env.PF_ALLOW_REMOVALS === '1';
 /* Projects taken off the site, so their old addresses redirect (scripts/legacy-redirects.mjs) */
 const RETIRED = new URL('../data/market/pf-retired.json', import.meta.url);
+/* Dubai Land Department's progress per project (scripts/sync-construction.mjs) */
+const CONSTRUCTION = new URL('../data/market/construction.json', import.meta.url);
 const ALL = process.argv.includes('--all');
 
 const log = (...a) => console.log('[pf-projects]', ...a);
@@ -317,6 +319,17 @@ async function main() {
   const listedIds = new Set(listed.map((p) => p.id));
   const completedIds = new Set(items.filter((p) => p.constructionPhase === 'completed').map((p) => p.id));
   const retired = [];
+  /*
+   * Property Finder sometimes marks a project completed while Dubai Land
+   * Department's latest inspection has it part-built. DLD wins: the project
+   * stays listed as off-plan until DLD has it at 100%.
+   */
+  const dld = await dldProgress();
+  const dldBuilding = (p) => {
+    const progress = dld.get(matchName(p.name));
+    return progress != null && progress < 100;
+  };
+  let keptDld = 0;
 
   /* Projects the listing no longer shows: each one's own page decides */
   let checked = 0;
@@ -324,7 +337,10 @@ async function main() {
   for (const before of current.projects) {
     if (listedIds.has(before.id)) continue;
     if (completedIds.has(before.id)) {
-      retired.push(before);
+      if (dldBuilding(before)) {
+        listed.push(before);
+        keptDld++;
+      } else retired.push(before);
       continue;
     }
     let props;
@@ -342,7 +358,10 @@ async function main() {
     checked++;
     const detail = props?.detailResult;
     if (detail?.constructionPhase === 'completed') {
-      retired.push(before);
+      if (dldBuilding(before)) {
+        listed.push({ ...before, missingSince: before.missingSince ?? today });
+        keptDld++;
+      } else retired.push(before);
       continue;
     }
     if (!detail) {
@@ -364,6 +383,7 @@ async function main() {
     listed.push(kept);
     await sleep(300);
   }
+  if (keptDld) log(`${keptDld} marked completed by Property Finder but still being built per DLD, kept`);
   if (checked) log(`${checked} unlisted projects checked on their own page; ${kept404} gone from Property Finder but still being built, kept`);
 
   /* A project whose address changed: the old one goes to the new page */
@@ -389,6 +409,30 @@ async function main() {
   await saveRetired(retired, projects, today);
   log(`wrote ${projects.length} projects (${fetched} pages read, ${failed} failed); ${retired.length} retired`);
 }
+
+/** DLD's latest percent complete for each project, by matchName(name) */
+async function dldProgress() {
+  try {
+    const { projects } = JSON.parse(await readFile(CONSTRUCTION, 'utf8'));
+    return new Map(
+      Object.entries(projects)
+        .filter(([, v]) => typeof v?.progress === 'number')
+        .map(([name, v]) => [matchName(name), v.progress]),
+    );
+  } catch {
+    return new Map();
+  }
+}
+
+/** A name as data/offPlan.ts and scripts/sync-construction.mjs compare it */
+const matchName = (name) =>
+  String(name ?? '')
+    .toLowerCase()
+    .replace(/(?<=[a-z])1(?=[a-z])/g, 'i')
+    .replace(/(?<=[a-z])0(?=[a-z])/g, 'o')
+    .replace(/\s+by\s+.*$/, '')
+    .replace(/\bphase\s*/g, '')
+    .replace(/[^a-z0-9]/g, '');
 
 /**
  * True while a project stays listed as off-plan: not marked completed, and

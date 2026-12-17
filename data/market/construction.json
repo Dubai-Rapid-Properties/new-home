@@ -2285,6 +2285,46 @@
     4530
    ],
    "matched": true
+  },
+  "A99": {
+   "progress": 47.8,
+   "inspected": "2026-10-14",
+   "dld": [
+    2768
+   ],
+   "matched": true
+  },
+  "Aura Prestige": {
+   "progress": 40.1,
+   "inspected": "2026-09-25",
+   "dld": [
+    3788
+   ],
+   "matched": true
+  },
+  "Whitestone Residence": {
+   "progress": 3,
+   "inspected": "2026-06-25",
+   "dld": [
+    3536
+   ],
+   "matched": true
+  },
+  "Capital Horizon Terraces": {
+   "progress": 4.4,
+   "inspected": "2026-09-09",
+   "dld": [
+    3401
+   ],
+   "matched": true
+  },
+  "High Best Tower": {
+   "progress": 90.6,
+   "inspected": "2026-05-08",
+   "dld": [
+    3493
+   ],
+   "matched": true
   }
  }
 }
