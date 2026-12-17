@@ -67,6 +67,8 @@ jobs:
         if: steps.setup.outputs.ready == 'true'
 
       # The sync scripts use Node's standard library only: no npm ci needed.
+      # The off-plan data is in the fingerprint too: the weekly sync's commit does not start a deploy by
+      # itself (GitHub's token), so the next hourly run has to see it as new.
       - name: Fetch the listings and fingerprint them
         id: fingerprint
         if: steps.setup.outputs.ready == 'true'
@@ -76,6 +78,7 @@ jobs:
           node scripts/sync-news.mjs
           sum=$(cat data/imported/listings.json data/imported/pf-photos.json data/imported/clean-photos.json \
             data/imported/portal-listings.json data/imported/hidden-listings.json data/imported/portal-team.json \
+            data/market/pf-projects.json data/market/pf-retired.json data/market/construction.json \
             <(node -p "JSON.stringify(require('./data/imported/news.json').picks ?? [])") \
             | sha256sum | cut -c1-16)
           echo "key=deployed-$(date -u +%F)-$sum" >> "$GITHUB_OUTPUT"
