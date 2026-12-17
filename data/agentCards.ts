@@ -13,6 +13,13 @@ export type AgentCard = {
   email?: string;
 };
 
+const adithya: AgentCard = {
+  card: '/agents/cards/adithya-mitter.webp',
+  role: 'Luxury Property Consultant',
+  phone: '+971 58 527 3791',
+  email: 'adithya@dubairapidproperties.com',
+};
+
 export const agentCards: Record<string, AgentCard> = {
   'Jasko Miletic': {
     card: '/agents/cards/jasko-miletic.webp',
@@ -26,12 +33,9 @@ export const agentCards: Record<string, AgentCard> = {
     phone: '+971 50 772 0378',
     email: 'tara@dubairapidproperties.com',
   },
-  'Adithya Micheal': {
-    card: '/agents/cards/adithya-micheal.webp',
-    role: 'Luxury Property Consultant',
-    phone: '+971 58 527 3791',
-    email: 'adithya@dubairapidproperties.com',
-  },
+  'Adithya Mitter': adithya,
+  /* His name before the portal was updated (data/imported/team.json still has it) */
+  'Adithya Micheal': adithya,
   'Neel Mehra': {
     card: '/agents/cards/neel-mehra.webp',
     role: 'Luxury Property Consultant',
