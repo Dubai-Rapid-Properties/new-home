@@ -131,6 +131,13 @@ jobs:
 
       - run: npm ci
 
+      # Only drp-nearby.json is worth keeping from earlier runs. Webpack's compiled
+      # build in .next/cache can be stale (an older Next version or config) and then
+      # the server pages and the browser CSS disagree. In December this left every page with
+      # a font class the CSS no longer defined, so headings lost Cormorant Garamond.
+      - name: Drop the compiled build cache from earlier runs
+        run: rm -rf .next/cache/webpack .next/cache/swc .next/cache/images
+
       - name: Build (listings sync runs first, in prebuild) and deploy
         run: npm run deploy
         env:
