@@ -8,8 +8,6 @@ import { hero } from '@/data/homepage';
 import HeroSearch from './HeroSearch';
 import PartnerMarquee from './PartnerMarquee';
 import SmartLink from './ui/SmartLink';
-import Snowfall from './Snowfall';
-import Reindeer from './Reindeer';
 
 export default function Hero() {
   const reduce = useReducedMotion();
@@ -93,10 +91,6 @@ export default function Hero() {
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 h-[78%] bg-gradient-to-t from-ink/95 via-ink/60 to-transparent"
       />
-
-      {/* ---------- Holiday snow: over the video and scrims, under the copy ---------- */}
-      <Snowfall active={inView} />
-      <Reindeer active={inView} />
 
       {/* ---------- Content ---------- */}
       <div className="relative z-20 flex flex-1 items-end pb-5 pt-24 sm:pb-14 sm:pt-32 lg:pb-20">
