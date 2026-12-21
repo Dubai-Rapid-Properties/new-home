@@ -5,7 +5,8 @@ import { inSeason } from './Snowfall';
 
 /*
  * A team of five white reindeer, Father Christmas riding the last one, flies
- * across the top of the homepage hero about every 30 seconds, in the same holiday window as the snow. Drawn as inline SVG
+ * across the top of the homepage hero about every 30 seconds, and a Christmas star
+ * crosses between their passes, in the same holiday window as the snow. Drawn as inline SVG
  * and moved with CSS transforms only (see .reindeer-* in globals.css).
  * Not shown for reduced motion or on TV browsers, nor while the hero is off screen.
  */
@@ -81,6 +82,21 @@ export default function Reindeer({ active }: { active: boolean }) {
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[38px] z-[15] h-[80px] overflow-hidden [--rd-rise:6px] sm:top-[12%] sm:h-[220px] sm:[--rd-rise:30px]">
+      {/* Christmas star with a sparkling tail, crossing between the reindeer's passes */}
+      <div className="xmas-star-fly absolute left-0 top-[2px] flex w-max items-center sm:top-[10px]">
+        <div className="h-[2px] w-[44px] rounded-full bg-gradient-to-r from-transparent via-[#f5c84c]/50 to-[#ffe7a3] sm:h-[3px] sm:w-[130px]" />
+        <svg viewBox="-12 -12 24 24" className="xmas-star-twinkle -ml-1 w-[22px] drop-shadow-[0_0_8px_rgba(255,214,110,0.9)] sm:w-[40px]">
+          <path
+            d="M0 -10 L2.6 -3.4 L9.5 -3.1 L4.1 1.3 L5.9 8.1 L0 4.2 L-5.9 8.1 L-4.1 1.3 L-9.5 -3.1 L-2.6 -3.4 Z"
+            fill="#ffd45c"
+            stroke="#fff3c4"
+            strokeWidth="0.8"
+            strokeLinejoin="round"
+          />
+          <circle r="2" fill="#fff8e1" />
+        </svg>
+      </div>
+
       <div className="reindeer-fly mt-[22px] flex w-max items-end gap-[2px] sm:mt-[70px] sm:gap-1">
         {Array.from({ length: TEAM }, (_, i) => {
           const rider = i === 0; // drawn left to right, so the first is at the back
