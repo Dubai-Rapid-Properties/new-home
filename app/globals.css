@@ -263,9 +263,9 @@
 }
 
 /* Holiday reindeer over the homepage hero (components/Reindeer.tsx):
-   crosses the screen in about 13 s, then waits off screen until the next pass. */
+   the team crosses the screen in about 13 s, then waits off screen until the next pass. */
 @keyframes reindeer-fly {
-  0% { transform: translate3d(-140px, var(--rd-rise, 30px), 0); }
+  0% { transform: translate3d(-100%, var(--rd-rise, 30px), 0); }
   44% { transform: translate3d(calc(100vw + 40px), calc(-1 * var(--rd-rise, 30px)), 0); }
   100% { transform: translate3d(calc(100vw + 40px), calc(-1 * var(--rd-rise, 30px)), 0); }
 }
