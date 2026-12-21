@@ -1,6 +1,6 @@
 {
  "source": "Dubai Land Department open data — project register",
- "updatedAt": "2026-12-17T13:12:49.449Z",
+ "updatedAt": "2026-12-21T11:00:28.720Z",
  "projects": {
   "Mag 330": {
    "progress": 100,
@@ -39,6 +39,14 @@
    "inspected": "2026-10-14",
    "dld": [
     2768
+   ],
+   "matched": true
+  },
+  "Rigel": {
+   "progress": 0,
+   "inspected": null,
+   "dld": [
+    4596
    ],
    "matched": true
   },
@@ -418,8 +426,8 @@
    ]
   },
   "The Residences at The Dubai Beach EDITION": {
-   "progress": 0.2,
-   "inspected": "2026-05-19",
+   "progress": 1.2,
+   "inspected": "2026-12-14",
    "dld": [
     4134
    ]
@@ -451,14 +459,6 @@
    "inspected": "2026-07-08",
    "dld": [
     4530
-   ],
-   "matched": true
-  },
-  "Rigel": {
-   "progress": 0,
-   "inspected": null,
-   "dld": [
-    4596
    ],
    "matched": true
   },
@@ -535,8 +535,8 @@
    "matched": true
   },
   "Vibe by Arsenal East": {
-   "progress": 1.5,
-   "inspected": "2026-03-27",
+   "progress": 4.4,
+   "inspected": "2026-12-10",
    "dld": [
     4083
    ],
@@ -1191,8 +1191,8 @@
    "matched": true
   },
   "Greenfield Living": {
-   "progress": 33.3,
-   "inspected": "2026-04-14",
+   "progress": 44.1,
+   "inspected": "2026-12-10",
    "dld": [
     3821
    ],
