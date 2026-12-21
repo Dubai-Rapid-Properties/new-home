@@ -12,7 +12,7 @@ import { useEffect, useRef } from 'react';
 const SNOW_FROM = '2026-12-01';
 const SNOW_UNTIL = '2027-01-07'; // first day without snow
 
-function inSeason(now = new Date()) {
+export function inSeason(now = new Date()) {
   const dubai = new Date(now.getTime() + 4 * 3600_000).toISOString().slice(0, 10);
   return dubai >= SNOW_FROM && dubai < SNOW_UNTIL;
 }
