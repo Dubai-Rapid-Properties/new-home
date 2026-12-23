@@ -40,6 +40,7 @@
 export const runtime = 'nodejs';
 
 import { after } from 'next/server';
+import { blockedSenders } from '@/data/blockedSenders';
 import { marketReport } from '@/data/marketReport';
 import { siteUrl } from '@/lib/siteUrl';
 import {
@@ -226,6 +227,18 @@ async function sendToDrpOs(enquiry: Record<string, unknown>, token: string) {
   }
 }
 
+const digits = (s: string) => s.replace(/\D/g, '').replace(/^00/, '');
+
+/** True when the enquiry comes from, or names, a sender in data/blockedSenders.ts. */
+function isBlocked(name: string, email: string, phone: string, message: string) {
+  const mail = email.toLowerCase();
+  if (mail && blockedSenders.emails.some((b) => (b.startsWith('@') ? mail.endsWith(b.toLowerCase()) : mail === b.toLowerCase()))) return true;
+  const tel = digits(phone);
+  if (tel && blockedSenders.phones.some((b) => digits(b) === tel)) return true;
+  const text = `${name}\n${message}`.toLowerCase();
+  return blockedSenders.phrases.some((p) => text.includes(p.toLowerCase()));
+}
+
 export async function POST(req: Request) {
   let form: FormData;
   try {
@@ -258,6 +271,12 @@ export async function POST(req: Request) {
   const emailOnly = data.form === 'newsletter';
   const name = String(data.name ?? '').trim() || (emailOnly ? email : '');
   if (!name || (!EMAIL.test(email) && !(phone && !emailOnly))) return fail(400, 'missing-contact');
+
+  /* A sender DRP has blocked (data/blockedSenders.ts): thanked as usual, sent nowhere */
+  if (isBlocked(name, email, phone, String(data.message ?? ''))) {
+    console.warn('[enquiry] blocked sender: dropped');
+    return Response.json({ ok: true });
+  }
 
   const file = form.get('file');
   const attachments: { filename: string; content: string }[] = [];
