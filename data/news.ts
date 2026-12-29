@@ -2,16 +2,15 @@
  * ============================================================================
  *  NEWS & INSIGHTS — /news, /magazine/[slug] and the homepage carousel
  * ============================================================================
- *  DEMO PLACEHOLDERS — replace with real posts from the DRP Magazine feed.
- *  Titles, dates and article text are illustrative but written in DRP's voice;
- *  figures in the text are deliberately general. They are kept here for the
- *  layout only: `articles` (what the site shows) is empty until real posts
- *  arrive, and /magazine/* redirects to /news meanwhile (next.config.mjs).
+ *  `articles` (what the site shows) are D|R|P's own articles from the portal
+ *  (data/imported/articles.json). `demoArticles` are DEMO PLACEHOLDERS, kept
+ *  for the layout only and never shown.
  * ============================================================================
  */
 
 import { unsplash } from '@/lib/media';
 import { toSlug } from '@/lib/slug';
+import imported from './imported/articles.json';
 
 export type ArticleSection = { heading?: string; paragraphs: string[] };
 
@@ -279,7 +278,21 @@ export const demoArticles: NewsArticle[] = [
 ];
 
 /** The articles the site shows. Empty until the real magazine feed replaces the demo ones. */
-export const articles: NewsArticle[] = [];
+/** The site's own Dubai photos, for an article written without a picture (the same one for an article every build). */
+const PHOTOS = ['/images/downtown.jpeg', '/images/palm.jpg', '/images/marina.avif', '/images/market.webp', '/images/luxury.webp', '/images/hills.webp'];
+const photoFor = (slug: string) => {
+  let hash = 0;
+  for (const ch of slug) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return PHOTOS[hash % PHOTOS.length];
+};
+
+/**
+ * D|R|P's own articles, written in the portal (Website -> News, or by Ask DRP) and gathered before
+ * each build by scripts/sync-news.mjs into data/imported/articles.json. Newest first.
+ */
+export const articles: NewsArticle[] = (imported as (Omit<NewsArticle, 'image'> & { image: string | null })[])
+  .map((a) => ({ ...a, image: a.image || photoFor(a.slug) }))
+  .sort((a, b) => b.date.localeCompare(a.date));
 
 export const articleHref = (slug: string) => `/magazine/${slug}`;
 export const getArticle = (slug: string) => articles.find((a) => a.slug === slug);

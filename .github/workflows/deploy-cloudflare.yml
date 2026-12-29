@@ -85,6 +85,7 @@ jobs:
             data/imported/portal-listings.json data/imported/hidden-listings.json data/imported/portal-team.json \
             data/market/pf-projects.json data/market/pf-retired.json data/market/construction.json \
             <(node -p "JSON.stringify(require('./data/imported/news.json').picks ?? [])") \
+            data/imported/articles.json \
             | sha256sum | cut -c1-16)
           echo "key=deployed-$(date -u +%F)-$sum" >> "$GITHUB_OUTPUT"
 

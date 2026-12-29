@@ -1,4 +1,15 @@
+import { readFileSync } from 'node:fs';
 import { legacyRedirects } from './scripts/legacy-redirects.mjs';
+
+/** D|R|P's own articles (data/imported/articles.json): every other /magazine/ address goes to /news. */
+const articleSlugs = (() => {
+  try {
+    return JSON.parse(readFileSync(new URL('./data/imported/articles.json', import.meta.url), 'utf8')).map((a) => a.slug);
+  } catch {
+    return [];
+  }
+})();
+const otherMagazinePages = articleSlugs.length ? `/magazine/:slug((?!(?:${articleSlugs.join('|')})$).+)` : '/magazine/:slug+';
 
 /*
  * Built with webpack (`next build --webpack` in package.json), not Turbopack:
@@ -44,11 +55,8 @@ const nextConfig = {
       /* The Wave Crest landing page's address on the old WordPress site */
       { source: '/palm-jebelali-villa', destination: '/properties/jebel-ali-villa', permanent: true },
       { source: '/palm-jebelali-villa/:path*', destination: '/properties/jebel-ali-villa', permanent: true },
-      /*
-       * No magazine articles are published yet (data/news.ts), so article
-       * links go to /news. Temporary: remove once real articles are added.
-       */
-      { source: '/magazine/:slug+', destination: '/news', permanent: false },
+      /* Magazine addresses that are not one of D|R|P's articles (old links) go to /news. */
+      { source: otherMagazinePages, destination: '/news', permanent: false },
       /* Addresses from the old WordPress site */
       ...legacyRedirects(),
     ];

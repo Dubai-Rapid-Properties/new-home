@@ -23,6 +23,12 @@
  *
  *   NEWS_FEED_URL=https://admin.dubairapidproperties.com/api/public/news   (default)
  *
+ * It also writes D|R|P's own articles, written in the portal (Website -> News,
+ * or by Ask DRP), into data/imported/articles.json: /news lists them and each
+ * has its page at /magazine/<slug> (data/news.ts).
+ *
+ *   ARTICLES_FEED_URL=https://admin.dubairapidproperties.com/api/public/articles   (default)
+ *
  * Safe by default: a source that cannot be reached keeps what the file had
  * from it, and the build goes on.
  */
@@ -40,7 +46,10 @@ if ((process.env.HTTPS_PROXY || process.env.https_proxy) && !process.env.NODE_US
 }
 
 const PORTAL_NEWS = process.env.NEWS_FEED_URL?.trim() || 'https://admin.dubairapidproperties.com/api/public/news';
+const PORTAL_ARTICLES =
+  process.env.ARTICLES_FEED_URL?.trim() || PORTAL_NEWS.replace(/\/api\/public\/news\/?$/, '/api/public/articles');
 const FILE = new URL('../data/imported/news.json', import.meta.url);
+const ARTICLES_FILE = new URL('../data/imported/articles.json', import.meta.url);
 const AGENT = 'DRP-website-build/1.0 (+https://dubairapidproperties.com)';
 /** Feed stories older than this drop off (feeds only hold recent ones, so the list grows from build to build). */
 const KEEP_DAYS = 365;
@@ -196,7 +205,36 @@ async function download(url, accept) {
   return res;
 }
 
+/** D|R|P's own articles, as the portal lists them now; the file is kept as it is when the portal cannot be read. */
+async function syncArticles() {
+  try {
+    const rows = await (await download(PORTAL_ARTICLES, 'application/json')).json();
+    if (!Array.isArray(rows)) throw new Error('not a list');
+    const articles = rows
+      .filter((r) => r && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(r.slug) && r.title && r.excerpt && Array.isArray(r.body) && /^\d{4}-\d{2}-\d{2}$/.test(r.date))
+      .map((r) => ({
+        slug: r.slug,
+        category: String(r.category || 'D|R|P News'),
+        title: String(r.title),
+        excerpt: String(r.excerpt),
+        date: r.date,
+        author: String(r.author || 'D|R|P Team'),
+        readMinutes: Math.max(1, Number(r.readMinutes) || 1),
+        image: typeof r.image === 'string' && /^https:\/\//.test(r.image) ? r.image : null,
+        alt: String(r.alt || r.title),
+        body: r.body
+          .filter((b) => b && Array.isArray(b.paragraphs))
+          .map((b) => ({ ...(b.heading ? { heading: String(b.heading) } : {}), paragraphs: b.paragraphs.map(String) })),
+      }));
+    await writeFile(ARTICLES_FILE, `${JSON.stringify(articles, null, 2)}\n`);
+    console.log(`[news] ${articles.length} D|R|P articles.`);
+  } catch (err) {
+    console.warn(`[news] the portal's articles could not be read (${err.message}); keeping the ones in the file.`);
+  }
+}
+
 async function main() {
+  await syncArticles();
   const before = JSON.parse(await readFile(FILE, 'utf8').catch(() => '{}'));
   const kept = (pick, source) =>
     ((pick ? before.picks : before.stories) ?? []).filter((n) => source === undefined || n.source === source);
