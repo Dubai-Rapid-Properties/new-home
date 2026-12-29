@@ -40,8 +40,13 @@ const config: Config = {
         line: '#e6e2dc',
       },
       fontFamily: {
-        serif: ['var(--font-display)', 'Georgia', 'serif'],
-        sans: ['var(--font-body)', 'system-ui', 'sans-serif'],
+        /*
+         * The font's own name after the variable: next/font has built a page
+         * whose class for Inter's variable was not in the stylesheet, and the
+         * whole site fell back to Times. With the name, the font still applies.
+         */
+        serif: ['var(--font-display, "Cormorant Garamond", "Cormorant Garamond Fallback")', 'Georgia', 'serif'],
+        sans: ['var(--font-body, "Inter", "Inter Fallback")', 'system-ui', 'sans-serif'],
       },
       letterSpacing: {
         eyebrow: '0.22em',
