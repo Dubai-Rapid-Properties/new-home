@@ -155,7 +155,8 @@
 /* ---------- Listings map (components/properties/ListingsMap.tsx) ---------- */
 .drp-map .leaflet-container,
 .drp-map.leaflet-container {
-  font-family: var(--font-body), system-ui, sans-serif;
+  /* Inter by name too: see fontFamily in tailwind.config.ts */
+  font-family: var(--font-body, "Inter", "Inter Fallback"), system-ui, sans-serif;
 }
 .drp-map-pin {
   position: absolute;
