@@ -30,8 +30,8 @@ function inSeason(now = new Date()) {
 }
 
 type Point = { x: number; y: number };
-type Shell = { x: number; fromY: number; toY: number; age: number; colour: string; digit?: Point[] };
-type Spark = { x: number; y: number; vx: number; vy: number; age: number; life: number; colour: string };
+type Shell = { x: number; fromY: number; toY: number; age: number; colour: string; scale: number; digit?: Point[] };
+type Spark = { x: number; y: number; vx: number; vy: number; age: number; life: number; colour: string; weight: number };
 /** A spark that belongs to a digit: flies from the burst (ox, oy) to its place (x, y). */
 type DigitSpark = Point & { ox: number; oy: number; age: number; phase: number; size: number; colour: string; vx: number };
 
@@ -152,19 +152,23 @@ export default function Fireworks({ active }: { active: boolean }) {
       digitSparks = [];
       clock = 0;
       launched = 0;
-      nextShell = RISE + 1.4;
+      nextShell = 0.9;
     };
 
     const launch = () => {
-      // While the year is lit, keep the others to the sides so it stays readable.
+      // While the year is lit, keep the others to the sides so it stays readable. Where it
+      // fills its area (phones, laptops), they are small and go off above and below it.
       const yearLit = clock < RISE + FORM + HOLD;
+      const tight = yearLit && area.right - area.left < 900;
+      const edge = Math.random() < 0.5 ? between(-0.05, 0.08) : between(0.95, 1.1);
       const side = Math.random() < 0.5 ? between(0.04, 0.16) : between(0.84, 0.96);
       shells.push({
-        x: area.left + (area.right - area.left) * (yearLit ? side : between(0.1, 0.9)),
+        x: area.left + (area.right - area.left) * (yearLit && !tight ? side : between(0.06, 0.94)),
         fromY: height,
-        toY: area.top + (area.bottom - area.top) * between(0.1, 0.85),
+        toY: area.top + (area.bottom - area.top) * (tight ? edge : between(0.1, 0.85)),
         age: 0,
         colour: pick(COLOURS),
+        scale: tight ? 0.4 : 1,
       });
     };
 
@@ -184,20 +188,26 @@ export default function Fireworks({ active }: { active: boolean }) {
         }
         return;
       }
-      const power = Math.min(width, 900) * between(0.24, 0.4);
-      const count = width < 640 ? 44 : 80;
+      // Three kinds: a full ball, a ring with a bright core, and a gold willow that hangs and droops.
+      const kind = Math.random();
+      const willow = kind > 0.75;
+      const ring = kind < 0.3;
+      const power = Math.min(Math.max(width, 560), 1100) * between(0.34, 0.56) * s.scale;
+      const count = width < 640 ? 70 : 130;
       const second = pick(COLOURS);
       for (let i = 0; i < count; i++) {
         const angle = (i / count) * Math.PI * 2 + between(-0.05, 0.05);
-        const speed = power * Math.sqrt(between(0.08, 1));
+        const core = ring && i % 3 === 0;
+        const speed = power * (ring ? (core ? between(0.1, 0.4) : between(0.92, 1)) : Math.sqrt(between(0.05, 1)));
         sparks.push({
           x: s.x,
           y: s.toY,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           age: 0,
-          life: between(1.2, 2),
-          colour: i % 3 ? s.colour : second,
+          life: willow ? between(2, 3) : between(1.3, 2.2),
+          colour: willow ? '#ffd45c' : i % 3 ? s.colour : second,
+          weight: willow ? 110 : 60,
         });
       }
     };
@@ -214,7 +224,7 @@ export default function Fireworks({ active }: { active: boolean }) {
       if (clock >= CYCLE) {
         clock = 0;
         launched = 0;
-        nextShell = RISE + 1.4;
+        nextShell = 0.9;
       }
       while (launched < digits.length && clock >= launched * 0.28) {
         const digit = digits[launched++];
@@ -226,13 +236,16 @@ export default function Fireworks({ active }: { active: boolean }) {
           toY: (Math.min(...ys) + Math.max(...ys)) / 2,
           age: 0,
           colour: '#ffd45c',
+          scale: 1,
           digit,
         });
       }
       // The last seconds of the cycle are left quiet for the next year to rise into.
-      if (clock >= nextShell && clock < CYCLE - 1.8) {
+      if (clock >= nextShell && clock < CYCLE - 1.2) {
         launch();
-        nextShell = clock + (clock < RISE + FORM + HOLD ? between(0.9, 1.5) : between(0.35, 0.8));
+        const yearLit = clock < RISE + FORM + HOLD;
+        if (!yearLit && Math.random() < 0.4) launch(); // often two at once
+        nextShell = clock + (yearLit ? between(0.4, 0.75) : between(0.18, 0.42));
       }
 
       ctx.clearRect(0, 0, width, height);
@@ -254,22 +267,22 @@ export default function Fireworks({ active }: { active: boolean }) {
 
       const drag = Math.exp(-1.7 * dt);
       ctx.lineCap = 'round';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 2;
       sparks = sparks.filter((s) => {
         s.age += dt;
         if (s.age >= s.life) return false;
         s.vx *= drag;
-        s.vy = s.vy * drag + 60 * dt;
+        s.vy = s.vy * drag + s.weight * dt;
         s.x += s.vx * dt;
         s.y += s.vy * dt;
         const alpha = (1 - s.age / s.life) ** 1.2;
         ctx.globalAlpha = alpha * 0.7;
         ctx.strokeStyle = s.colour;
         ctx.beginPath();
-        ctx.moveTo(s.x - s.vx * 0.12, s.y - s.vy * 0.12);
+        ctx.moveTo(s.x - s.vx * 0.16, s.y - s.vy * 0.16);
         ctx.lineTo(s.x, s.y);
         ctx.stroke();
-        stamp(s.colour, s.x, s.y, 9, alpha);
+        stamp(s.colour, s.x, s.y, 13, alpha);
         return true;
       });
 
