@@ -1,10 +1,12 @@
 /**
  * The D|R|P Edition, the magazine on /magazine.
  *
- *  - `pagesDir` holds one image per page, 01.webp, 02.webp ... (1500px wide)
- *    and a small 01-sm.webp ... for the thumbnails.
- *  - `pdf` is the web copy of the issue (trimmed, photos reduced). Keep it under
- *    Cloudflare's 25 MB limit per file; the print PDF is not published.
+ *  - Anyone can read the first `previewPages`. `pagesDir` holds one image for each,
+ *    01.webp, 02.webp ... (1500px wide), and a small 01-sm.webp ... for the
+ *    thumbnails. Never add images of the other pages: all of /public is open.
+ *  - The full PDF is for visitors who leave their mobile number and email. Its
+ *    address is in lib/magazineAccess.ts, not here: this file reaches the browser.
+ *    Keep it under Cloudflare's 25 MB limit per file.
  *  - Neither can live under /magazine/: next.config.mjs redirects those addresses.
  */
 export type MagazineStory = { page: number; title: string; note?: string };
@@ -15,9 +17,10 @@ export const magazine = {
   date: 'January 2027',
   pagesDir: '/images/magazine/issue-02',
   pageCount: 36,
+  /** An odd number, so the last two pages open side by side */
+  previewPages: 7,
   width: 1500,
   height: 2119,
-  pdf: '/reports/the-drp-edition-issue-02.pdf',
   pdfSize: '6 MB',
   /** The issue's own contents page */
   contents: [

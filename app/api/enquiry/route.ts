@@ -34,6 +34,9 @@
  * That email is sent from ENQUIRY_FROM (or REPORT_FROM) and, like every email to a
  * visitor, only reaches them once the sender's domain is verified in Resend.
  *
+ * The magazine form asks for a mobile number and an email address, and its answer
+ * carries the cookie that opens the full PDF (lib/magazineAccess.ts).
+ *
  * The body is multipart: `data` (the fields as JSON) and an optional `file` (a CV).
  */
 
@@ -41,6 +44,7 @@ export const runtime = 'nodejs';
 
 import { after } from 'next/server';
 import { marketReport } from '@/data/marketReport';
+import { magazineCookie } from '@/lib/magazineAccess';
 import { siteUrl } from '@/lib/siteUrl';
 import {
   alreadyDelivered,
@@ -247,7 +251,10 @@ export async function POST(req: Request) {
   /* The same submission again (a second press after a dropped connection): already with DRP */
   const submissionId = cleanSubmissionId(data.submissionId) ?? crypto.randomUUID();
   data.submissionId = submissionId;
-  if (await alreadyDelivered(submissionId)) return Response.json({ ok: true });
+  /* The magazine form's visitor may now download the full issue */
+  const isMagazine = data.form === 'magazine';
+  const done = () => Response.json({ ok: true }, isMagazine ? { headers: { 'set-cookie': magazineCookie } } : undefined);
+  if (await alreadyDelivered(submissionId)) return done();
 
   const check = await botCheck(req, form.get('cf-turnstile-response'));
   if (check !== 'passed') console.warn(`[enquiry] bot check ${check}: delivered, marked`);
@@ -256,6 +263,11 @@ export async function POST(req: Request) {
   const phone = String(data.phone ?? '').trim();
   /* The newsletter signup asks for an email address only */
   const emailOnly = data.form === 'newsletter';
+  /* The magazine form asks for no name: the lead goes by its email address */
+  if (isMagazine) {
+    if (!EMAIL.test(email) || !phone) return fail(400, 'missing-contact');
+    data.name = email;
+  }
   const name = String(data.name ?? '').trim() || (emailOnly ? email : '');
   if (!name || (!EMAIL.test(email) && !(phone && !emailOnly))) return fail(400, 'missing-contact');
 
@@ -323,7 +335,7 @@ ${attachments.length ? `<p style="font-size:14px;margin-top:20px">📎 <strong>$
   if (!key) {
     console.error('[enquiry] RESEND_API_KEY is not set — enquiry not emailed');
     if (!saved) alert('reached neither the portal nor the inbox (email is not set up)', true);
-    return saved ? Response.json({ ok: true }) : fail(503, 'not-configured');
+    return saved ? done() : fail(503, 'not-configured');
   }
 
   /* Staff are told on the email itself when the portal does not have the lead */
@@ -358,5 +370,5 @@ ${attachments.length ? `<p style="font-size:14px;margin-top:20px">📎 <strong>$
 
   if (!emailed && !saved) return fail(502, 'send-failed');
   await markDelivered(submissionId);
-  return Response.json({ ok: true });
+  return done();
 }

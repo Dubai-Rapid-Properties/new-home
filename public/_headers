@@ -1,2 +1,7 @@
 /_next/static/*
   Cache-Control: public,max-age=31536000,immutable
+
+# The full magazine: saved as a file, and kept out of search results
+/magazine-files/*
+  Content-Disposition: attachment
+  X-Robots-Tag: noindex

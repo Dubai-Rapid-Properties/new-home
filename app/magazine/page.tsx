@@ -8,7 +8,7 @@ import { pageMeta } from '@/lib/seo';
 export const metadata = pageMeta({
   title: 'The D|R|P Edition, January 2027 | Dubai Rapid Properties',
   description:
-    'Read The D|R|P Edition, Issue 02: 2026 in review, the 2027 Dubai property outlook, the new tenancy law, investment hotspots and featured homes. Free online.',
+    'Read The D|R|P Edition, Issue 02: 2026 in review, the 2027 Dubai property outlook, the new tenancy law, investment hotspots and featured homes. Preview it online and download it free.',
   path: '/magazine',
 });
 
@@ -26,7 +26,7 @@ export default function Page() {
           href="#read"
           className="mt-9 inline-flex h-14 items-center justify-center bg-orange px-10 text-[11px] font-medium uppercase tracking-eyebrow text-white transition-colors duration-300 hover:bg-orange-600"
         >
-          Read the magazine
+          Preview the magazine
         </a>
       </PageHero>
       <MagazineReader />

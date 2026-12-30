@@ -27,8 +27,8 @@ export type NewsArticle = {
   image: string;
   alt: string;
   body: ArticleSection[];
-  /** Buttons under the article: the first one filled, `download` for a file */
-  links?: { label: string; href: string; download?: boolean }[];
+  /** Buttons under the article: the first one filled */
+  links?: { label: string; href: string }[];
 };
 
 export const demoArticles: NewsArticle[] = [

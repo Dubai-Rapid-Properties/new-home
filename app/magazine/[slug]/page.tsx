@@ -88,8 +88,6 @@ export default async function Page({ params }: PageProps) {
                 <SmartLink
                   key={l.href}
                   href={l.href}
-                  document={l.download}
-                  download={l.download}
                   className={`inline-flex h-14 items-center justify-center border px-10 text-[11px] font-medium uppercase tracking-eyebrow transition-colors duration-300 ${
                     i
                       ? 'border-charcoal/25 text-charcoal hover:border-orange hover:text-orange-700'

@@ -22,7 +22,7 @@ needs real content before launch.
 | [`offPlan.ts`](data/offPlan.ts) | `/off-plan`, `/off-plan/[slug]`, construction tracker, homepage Off-Plan tab |
 | [`areas.ts`](data/areas.ts) | `/areas`, `/areas/[slug]` |
 | [`news.ts`](data/news.ts) | `/news`, `/magazine/[slug]`, homepage news carousel |
-| [`magazine.ts`](data/magazine.ts) | `/magazine`: the current issue's page images, PDF and contents |
+| [`magazine.ts`](data/magazine.ts) | `/magazine`: the current issue's preview pages and contents; the full PDF follows a form ([`lib/magazineAccess.ts`](lib/magazineAccess.ts)) |
 | [`leadPages.ts`](data/leadPages.ts) | `/list-your-property`, `/property-valuation`, the `LeadForm` config types |
 | [`services.ts`](data/services.ts) | Holiday homes (incl. Book a Stay), property management, furnishings, DRP Furnishing (`/drp-furnishing`), fit-out |
 | [`developers.ts`](data/developers.ts) | `/off-plan/developers` (Developer Network): developer logos from each developer's own site, in `/public/developers/` |
