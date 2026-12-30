@@ -6,8 +6,8 @@ import ShareLinks from '@/components/news/ShareLinks';
 import CtaBand from '@/components/sections/CtaBand';
 import SectionHeading from '@/components/ui/SectionHeading';
 import SmartLink from '@/components/ui/SmartLink';
-import { categories, formatArticleDate, getArticle, relatedArticles } from '@/data/news';
-import { searchTitle } from '@/lib/seo';
+import { articleHref, categories, formatArticleDate, getArticle, relatedArticles } from '@/data/news';
+import { pageMeta } from '@/lib/seo';
 import { staticSlugs } from './slugs';
 
 /** Next 16: route params arrive as a Promise and must be awaited. */
@@ -21,15 +21,20 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps) {
   const article = getArticle((await params).slug);
-  return {
-    title: article ? searchTitle(`${article.title} | D|R|P News & Insights`) : 'News & Insights | Dubai Rapid Properties',
-    description: article?.excerpt,
-  };
+  if (!article) return { title: 'News & Insights | Dubai Rapid Properties' };
+  /* The article's own photo on the share card */
+  return pageMeta({
+    title: `${article.title} | D|R|P News & Insights`,
+    description: article.excerpt,
+    path: articleHref(article.slug),
+    image: article.image,
+  });
 }
 
 export default async function Page({ params }: PageProps) {
   const article = getArticle((await params).slug);
   if (!article) notFound();
+  const related = relatedArticles(article);
   const categoryId = categories.find((c) => c.label === article.category)?.id;
 
   return (
@@ -77,17 +82,37 @@ export default async function Page({ params }: PageProps) {
               </div>
             </section>
           ))}
+          {article.links?.length ? (
+            <div className="mt-12 flex flex-col gap-3 sm:flex-row">
+              {article.links.map((l, i) => (
+                <SmartLink
+                  key={l.href}
+                  href={l.href}
+                  document={l.download}
+                  download={l.download}
+                  className={`inline-flex h-14 items-center justify-center border px-10 text-[11px] font-medium uppercase tracking-eyebrow transition-colors duration-300 ${
+                    i
+                      ? 'border-charcoal/25 text-charcoal hover:border-orange hover:text-orange-700'
+                      : 'border-orange bg-orange text-white hover:border-orange-600 hover:bg-orange-600'
+                  }`}
+                >
+                  {l.label}
+                </SmartLink>
+              ))}
+            </div>
+          ) : null}
           <div className="mt-14 border-t border-line pt-8">
             <ShareLinks title={article.title} />
           </div>
         </div>
       </article>
 
+      {related.length ? (
       <section aria-labelledby="related-heading" className="section-y bg-cream">
         <div className="container-drp">
           <SectionHeading eyebrow="Keep Reading" heading="Related Articles" headingId="related-heading" />
           <ul className="mt-12 grid grid-cols-1 gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
-            {relatedArticles(article).map((a) => (
+            {related.map((a) => (
               <li key={a.slug}>
                 <ArticleCard article={a} />
               </li>
@@ -95,6 +120,7 @@ export default async function Page({ params }: PageProps) {
           </ul>
         </div>
       </section>
+      ) : null}
 
       <CtaBand
         eyebrow="Talk It Through"

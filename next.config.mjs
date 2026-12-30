@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { legacyRedirects } from './scripts/legacy-redirects.mjs';
 
-/** D|R|P's own articles (data/imported/articles.json): every other /magazine/ address goes to /news. */
-const articleSlugs = (() => {
+/** D|R|P's own articles (data/ownArticles.json and the portal's, data/imported/articles.json): every other /magazine/ address goes to /news. */
+const articleSlugs = ['./data/ownArticles.json', './data/imported/articles.json'].flatMap((file) => {
   try {
-    return JSON.parse(readFileSync(new URL('./data/imported/articles.json', import.meta.url), 'utf8')).map((a) => a.slug);
+    return JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8')).map((a) => a.slug);
   } catch {
     return [];
   }
-})();
+});
 const otherMagazinePages = articleSlugs.length ? `/magazine/:slug((?!(?:${articleSlugs.join('|')})$).+)` : '/magazine/:slug+';
 
 /*

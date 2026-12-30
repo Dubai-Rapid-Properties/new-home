@@ -11,6 +11,7 @@
 import { unsplash } from '@/lib/media';
 import { toSlug } from '@/lib/slug';
 import imported from './imported/articles.json';
+import own from './ownArticles.json';
 
 export type ArticleSection = { heading?: string; paragraphs: string[] };
 
@@ -26,6 +27,8 @@ export type NewsArticle = {
   image: string;
   alt: string;
   body: ArticleSection[];
+  /** Buttons under the article: the first one filled, `download` for a file */
+  links?: { label: string; href: string; download?: boolean }[];
 };
 
 export const demoArticles: NewsArticle[] = [
@@ -288,9 +291,10 @@ const photoFor = (slug: string) => {
 
 /**
  * D|R|P's own articles, written in the portal (Website -> News, or by Ask DRP) and gathered before
- * each build by scripts/sync-news.mjs into data/imported/articles.json. Newest first.
+ * each build by scripts/sync-news.mjs into data/imported/articles.json, with the ones kept in this
+ * repository (data/ownArticles.json, which the sync never touches). Newest first.
  */
-export const articles: NewsArticle[] = (imported as (Omit<NewsArticle, 'image'> & { image: string | null })[])
+export const articles: NewsArticle[] = ([...own, ...imported] as (Omit<NewsArticle, 'image'> & { image: string | null })[])
   .map((a) => ({ ...a, image: a.image || photoFor(a.slug) }))
   .sort((a, b) => b.date.localeCompare(a.date));
 
