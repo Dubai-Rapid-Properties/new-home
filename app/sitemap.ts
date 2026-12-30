@@ -35,6 +35,7 @@ const pages = [
   '/ecosystem/partner-network',
   '/market-report',
   '/news',
+  '/magazine',
   '/about',
   '/careers',
   '/contact',

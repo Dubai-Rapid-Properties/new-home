@@ -331,7 +331,7 @@ export const solutions = {
       span: 'tall',
       variant: 'report',
       reportKicker: 'D|R|P',
-      reportLabel: 'Coming soon',
+      reportLabel: 'Issue 02 · January 2027',
     },
     {
       id: 'areas',
