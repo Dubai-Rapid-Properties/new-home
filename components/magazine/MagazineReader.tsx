@@ -3,10 +3,11 @@
 /* Plain <img>: the pages are already web-sized, and the reader preloads the next ones by address. */
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, X, ZoomIn } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Lock, X, ZoomIn } from 'lucide-react';
 import { magazine, magazinePage } from '@/data/magazine';
+import MagazineForm from './MagazineForm';
 
-const { pageCount, width, height } = magazine;
+const { pageCount, previewPages, width, height } = magazine;
 
 const stories = magazine.contents.flatMap((c) => c.stories).sort((a, b) => a.page - b.page);
 
@@ -14,22 +15,26 @@ const stories = magazine.contents.flatMap((c) => c.stories).sort((a, b) => a.pag
 const pageLabel = (page: number) => {
   if (page === 1) return 'Front cover';
   if (page === 2) return 'Page 2: Contents';
-  if (page === pageCount) return 'Back cover';
-  const story = page <= 33 ? stories.filter((s) => s.page <= page).pop() : undefined;
+  const story = stories.filter((s) => s.page <= page).pop();
   return `Page ${page}${story ? `: ${story.title}` : ''}`;
 };
 
-/** The pages open together on a wide screen: the covers alone, the rest as 2-3, 4-5 ... */
+/** The pages open together on a wide screen: the cover alone, the rest as 2-3, 4-5 ... */
 const spreadOf = (page: number) => {
-  if (page <= 1 || page >= pageCount) return [page];
+  if (page <= 1) return [page];
   const left = page % 2 ? page - 1 : page;
-  return [left, left + 1];
+  return left < previewPages ? [left, left + 1] : [left];
 };
 
 const roundButton =
   'flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 text-white transition-colors duration-300 hover:border-orange hover:text-orange disabled:pointer-events-none disabled:opacity-25';
 
-/** The magazine as pages to turn: two at a time on wide screens, one on phones, with a zoom view and the contents. */
+const showForm = () => document.getElementById('full')?.scrollIntoView({ block: 'start' });
+
+/**
+ * The magazine's first pages to turn, two at a time on wide screens and one on
+ * phones, with a zoom view, the form for the full issue, and the contents.
+ */
 export default function MagazineReader() {
   const [page, setPage] = useState(1);
   const [wide, setWide] = useState(false);
@@ -56,14 +61,14 @@ export default function MagazineReader() {
       setPage((p) => {
         const current = wide ? spreadOf(p) : [p];
         const next = step > 0 ? current[current.length - 1] + 1 : current[0] - 1;
-        return next < 1 || next > pageCount ? p : next;
+        return next < 1 || next > previewPages ? p : next;
       }),
     [wide],
   );
 
   /* The next pages are fetched ahead, so a turn shows them at once */
   useEffect(() => {
-    for (let p = last + 1; p <= Math.min(last + (wide ? 2 : 1), pageCount); p++) new Image().src = magazinePage(p);
+    for (let p = last + 1; p <= Math.min(last + (wide ? 2 : 1), previewPages); p++) new Image().src = magazinePage(p);
   }, [last, wide]);
 
   /* Keeps the open page's thumbnail in view, moving only the strip (never the window) */
@@ -78,6 +83,7 @@ export default function MagazineReader() {
   }, [zoomed]);
 
   const goTo = (target: number) => {
+    if (target > previewPages) return showForm();
     setPage(target);
     reader.current?.scrollIntoView({ block: 'start' });
     reader.current?.focus({ preventScroll: true });
@@ -85,7 +91,7 @@ export default function MagazineReader() {
 
   return (
     <>
-      <section id="read" aria-label={`Read ${magazine.title}, ${magazine.issue}`} className="scroll-mt-16 bg-ink py-10 text-white sm:py-14 lg:scroll-mt-[72px]">
+      <section id="read" aria-label={`Preview of ${magazine.title}, ${magazine.issue}`} className="scroll-mt-16 bg-ink py-10 text-white sm:py-14 lg:scroll-mt-[72px]">
         <div className="container-drp">
           <div
             ref={reader}
@@ -139,7 +145,7 @@ export default function MagazineReader() {
                   </button>
                 ))}
               </div>
-              <button type="button" aria-label="Next page" disabled={last === pageCount} onClick={() => turn(1)} className={`${roundButton} hidden md:flex`}>
+              <button type="button" aria-label="Next page" disabled={last === previewPages} onClick={() => turn(1)} className={`${roundButton} hidden md:flex`}>
                 <ChevronRight aria-hidden="true" strokeWidth={1.5} className="h-5 w-5" />
               </button>
             </div>
@@ -150,15 +156,20 @@ export default function MagazineReader() {
               </button>
               <p aria-live="polite" className="text-xs font-light tracking-wide text-white/70">
                 {first === last ? `Page ${first}` : `Pages ${first}–${last}`} of {pageCount}
+                {last === previewPages ? (
+                  <button type="button" onClick={showForm} className="ml-3 text-orange underline underline-offset-4 hover:text-white">
+                    Get the full magazine
+                  </button>
+                ) : null}
               </p>
-              <button type="button" aria-label="Next page" disabled={last === pageCount} onClick={() => turn(1)} className={`${roundButton} md:hidden`}>
+              <button type="button" aria-label="Next page" disabled={last === previewPages} onClick={() => turn(1)} className={`${roundButton} md:hidden`}>
                 <ChevronRight aria-hidden="true" strokeWidth={1.5} className="h-5 w-5" />
               </button>
             </div>
           </div>
 
-          <ul ref={thumbs} aria-label="All pages" className="no-scrollbar relative mt-6 flex gap-2 overflow-x-auto py-1">
-            {Array.from({ length: pageCount }, (_, i) => i + 1).map((p) => {
+          <ul ref={thumbs} aria-label="Preview pages" className="no-scrollbar relative mt-6 flex gap-2 overflow-x-auto py-1">
+            {Array.from({ length: previewPages }, (_, i) => i + 1).map((p) => {
               const active = open.includes(p);
               return (
                 <li key={p} className="shrink-0">
@@ -174,7 +185,35 @@ export default function MagazineReader() {
                 </li>
               );
             })}
+            <li className="shrink-0">
+              <button
+                type="button"
+                onClick={showForm}
+                className="flex h-[79px] w-24 flex-col items-center justify-center gap-1.5 border border-white/25 text-[11px] text-white/80 transition-colors duration-300 hover:border-orange hover:text-orange"
+              >
+                <Lock aria-hidden="true" strokeWidth={1.5} className="h-4 w-4" />
+                {pageCount - previewPages} more pages
+              </button>
+            </li>
           </ul>
+        </div>
+      </section>
+
+      <section id="full" aria-labelledby="magazine-full" className="section-y scroll-mt-16 bg-white lg:scroll-mt-[72px]">
+        <div className="container-drp grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-20">
+          <div>
+            <p className="eyebrow text-orange">The full magazine</p>
+            <h2 id="magazine-full" className="heading-display mt-4 text-[clamp(1.8rem,4vw,3rem)] text-charcoal">
+              Read all {pageCount} pages
+            </h2>
+            <p className="mt-5 max-w-xl text-[15px] font-light leading-relaxed text-charcoal-muted">
+              Leave your mobile number and email address, and download the full magazine free: the 2027 market outlook,
+              Dubai&rsquo;s new tenancy law, eight investment hotspots, featured homes and more.
+            </p>
+          </div>
+          <div className="border border-line p-6 sm:p-10">
+            <MagazineForm />
+          </div>
         </div>
       </section>
 
@@ -189,14 +228,13 @@ export default function MagazineReader() {
                 Inside this edition
               </h2>
             </div>
-            <a
-              href={magazine.pdf}
-              download
-              className="inline-flex h-12 items-center justify-center gap-3 self-start border border-charcoal/25 px-7 text-[11px] font-medium uppercase tracking-eyebrow text-charcoal transition-colors duration-300 hover:border-orange hover:text-orange-700 sm:self-auto"
+            <button
+              type="button"
+              onClick={showForm}
+              className="inline-flex h-12 items-center justify-center self-start border border-charcoal/25 px-7 text-[11px] font-medium uppercase tracking-eyebrow text-charcoal transition-colors duration-300 hover:border-orange hover:text-orange-700 sm:self-auto"
             >
-              <Download aria-hidden="true" strokeWidth={1.5} className="h-4 w-4" />
-              Download PDF ({magazine.pdfSize})
-            </a>
+              Get the full magazine
+            </button>
           </div>
           <div className="mt-12 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {magazine.contents.map((c) => (
@@ -210,6 +248,9 @@ export default function MagazineReader() {
                         <span>
                           <span className="block font-serif text-lg leading-snug text-charcoal transition-colors duration-300 group-hover:text-orange-700">
                             {s.title}
+                            {s.page > previewPages ? (
+                              <Lock aria-label="In the full magazine" strokeWidth={1.5} className="ml-2 inline h-3 w-3 text-charcoal-muted" />
+                            ) : null}
                           </span>
                           {s.note ? <span className="mt-1 block text-[13px] font-light text-charcoal-muted">{s.note}</span> : null}
                         </span>

@@ -3,7 +3,7 @@
     "slug": "the-drp-edition-issue-02",
     "category": "Company News",
     "title": "The D|R|P Edition, Issue 02, is out now",
-    "excerpt": "Our new magazine looks back at 2026 and ahead to the 2027 Dubai property market. Read it online or download it free from our Magazine section.",
+    "excerpt": "Our new magazine looks back at 2026 and ahead to the 2027 Dubai property market. Preview it online and download the full issue free from our Magazine section.",
     "date": "2026-12-30",
     "author": "D|R|P",
     "readMinutes": 2,
@@ -13,7 +13,7 @@
       {
         "paragraphs": [
           "The second issue of our magazine, The D|R|P Edition, is here. Across 36 pages it looks back at 2026 and gets ready for the new year: our people, our city and the market ahead.",
-          "You can read every page online or download the full magazine as a PDF, free, from the Magazine section of our website."
+          "You can preview the first pages in the Magazine section of our website. Leave your mobile number and email address there to download the full magazine as a PDF, free."
         ]
       },
       {
@@ -36,8 +36,10 @@
       }
     ],
     "links": [
-      { "label": "Read the magazine", "href": "/magazine" },
-      { "label": "Download PDF", "href": "/reports/the-drp-edition-issue-02.pdf", "download": true }
+      {
+        "label": "Get the magazine",
+        "href": "/magazine"
+      }
     ]
   }
 ]
