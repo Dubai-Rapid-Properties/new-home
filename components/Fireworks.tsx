@@ -4,7 +4,8 @@ import { useEffect, useRef } from 'react';
 
 /*
  * New Year fireworks drawn on one canvas over the homepage video. Four shells rise
- * and burst into the digits of the year, which glitter, then fall away; ordinary
+ * and burst into the digits of the year, which glitter, then fall away, while a
+ * greeting is written in gold above them; ordinary
  * fireworks go off between and around them, and the cycle repeats.
  * It shows only between SHOW_FROM and SHOW_UNTIL (Dubai time, checked in the
  * visitor's browser, so the static page needs no rebuild to switch it off).
@@ -12,14 +13,17 @@ import { useEffect, useRef } from 'react';
  * while the hero is off screen or the tab is hidden. It never takes clicks.
  */
 const YEAR = '2027';
+const GREETING = 'Happy New Year';
 const SHOW_FROM = '2026-12-29';
 const SHOW_UNTIL = '2027-01-07'; // first day without fireworks
 
-const CYCLE = 12; // seconds from one "2027" to the next
+const CYCLE = 13; // seconds from one "2027" to the next
 const RISE = 1.1; // a shell's climb
 const FORM = 0.9; // sparks flying out to their place in the digit
-const HOLD = 4.2; // the digit staying lit
+const HOLD = 5; // the digit staying lit
 const FALL = 1.6; // the digit falling and fading
+const WRITE_AT = 1.9; // the greeting starts, as the last digit bursts
+const WRITE = 1.3; // the greeting being written, left to right
 
 const COLOURS = ['#ffd45c', '#ff8a4c', '#fff1c9', '#ff5d73', '#6fd3ff', '#b79bff'];
 const DIGIT_COLOURS = ['#ffd45c', '#ffd45c', '#fff1c9', '#ff9a5c'];
@@ -55,6 +59,29 @@ function makeGlow(colour: string) {
 
 /** Gap between neighbouring sparks in a digit. */
 const sparkGap = (size: number) => Math.max(3.4, size / 26);
+
+/** The greeting in the heading's typeface, gold with a glow, drawn once. `pad` is room for the glow. */
+function makeGreeting(font: string, w: number, h: number, pad: number, dpr: number) {
+  const c = document.createElement('canvas');
+  c.width = Math.ceil((w + pad * 2) * dpr);
+  c.height = Math.ceil((h + pad * 2) * dpr);
+  const g = c.getContext('2d')!;
+  g.scale(dpr, dpr);
+  g.font = font;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const gold = g.createLinearGradient(0, pad, 0, pad + h);
+  gold.addColorStop(0, '#fffaf0');
+  gold.addColorStop(0.55, '#ffe08a');
+  gold.addColorStop(1, '#ffb84d');
+  g.fillStyle = gold;
+  g.shadowColor = '#ff9a3c';
+  for (const blur of [pad, pad * 0.35]) {
+    g.shadowBlur = blur * dpr;
+    g.fillText(GREETING, pad + w / 2, pad + h / 2);
+  }
+  return c;
+}
 
 /** Where the sparks of each digit go, with the year centred on (cx, cy). */
 function digitPoints(cx: number, cy: number, size: number): Point[][] {
@@ -103,6 +130,8 @@ export default function Fireworks({ active }: { active: boolean }) {
     let area = { left: 0, right: 0, top: 0, bottom: 0 }; // clear of the header and the copy
     let digits: Point[][] = [];
     let dot = 0; // size of a digit's spark, matched to the gap so every screen glows alike
+    let greeting: { image: HTMLCanvasElement; x: number; y: number; w: number; h: number; pad: number } | null = null;
+    let disposed = false;
     let shells: Shell[] = [];
     let sparks: Spark[] = [];
     let digitSparks: DigitSpark[] = [];
@@ -130,7 +159,7 @@ export default function Fireworks({ active }: { active: boolean }) {
       const headingTop = heading ? heading.getBoundingClientRect().top - rect.top : height / 2;
       const above = { left: 0, right: width, top, bottom: Math.max(headingTop - 16, top + 60) };
       const sizeIn = (a: typeof area) =>
-        Math.min((a.bottom - a.top) * 0.92, ((a.right - a.left) * 0.86) / (YEAR.length * 0.72), 300);
+        Math.min((a.bottom - a.top) * 0.8, ((a.right - a.left) * 0.86) / (YEAR.length * 0.72), 300);
       area = above;
       if (heading && links) {
         const text = document.createRange();
@@ -144,7 +173,31 @@ export default function Fireworks({ active }: { active: boolean }) {
         if (sizeIn(beside) > sizeIn(above)) area = beside;
       }
       const size = sizeIn(area);
-      digits = digitPoints((area.left + area.right) / 2, (area.top + area.bottom) / 2, size);
+      // The greeting over the digits, the two centred together (digits are 0.72 of their size tall).
+      const textSize = size * 0.42;
+      const cx = (area.left + area.right) / 2;
+      const cy = (area.top + area.bottom) / 2;
+      digits = digitPoints(cx, cy + textSize * 0.6, size);
+      const family = heading ? getComputedStyle(heading.lastElementChild ?? heading).fontFamily : 'serif';
+      greeting = null;
+      const writeGreeting = () => {
+        const px = (n: number) => `600 ${n}px ${family}`;
+        ctx.font = px(100);
+        // As wide as the year, unless that makes it too tall.
+        const fit = Math.min(textSize, (size * 2.6 * 100) / ctx.measureText(GREETING).width);
+        const w = (ctx.measureText(GREETING).width * fit) / 100;
+        const h = fit * 1.3;
+        const pad = Math.max(8, fit * 0.3);
+        const y = cy + textSize * 0.6 - size * 0.36 - fit * 0.84;
+        greeting = { image: makeGreeting(px(fit), w, h, pad, dpr), x: cx, y, w, h, pad };
+      };
+      const loading = width;
+      document.fonts
+        .load(`600 40px ${family}`, GREETING)
+        .catch(() => undefined)
+        .then(() => {
+          if (!disposed && loading === width) writeGreeting();
+        });
       dot = sparkGap(size) * 2.5;
       // Start the show again: anything in the air was aimed at the old size.
       shells = [];
@@ -157,10 +210,10 @@ export default function Fireworks({ active }: { active: boolean }) {
 
     const launch = () => {
       // While the year is lit, keep the others to the sides so it stays readable. Where it
-      // fills its area (phones, laptops), they are small and go off above and below it.
+      // fills its area (phones, laptops), they are small and go off below it, or above it where there is room.
       const yearLit = clock < RISE + FORM + HOLD;
       const tight = yearLit && area.right - area.left < 900;
-      const edge = Math.random() < 0.5 ? between(-0.05, 0.08) : between(0.95, 1.1);
+      const edge = area.left > 0 && Math.random() < 0.5 ? between(-0.05, 0.08) : between(1.05, 1.4);
       const side = Math.random() < 0.5 ? between(0.04, 0.16) : between(0.84, 0.96);
       shells.push({
         x: area.left + (area.right - area.left) * (yearLit && !tight ? side : between(0.06, 0.94)),
@@ -305,6 +358,37 @@ export default function Fireworks({ active }: { active: boolean }) {
 
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
+      const written = (clock - WRITE_AT) / WRITE;
+      const gone = (clock - RISE - FORM - HOLD) / 1.2;
+      if (greeting && written > 0 && gone < 1) {
+        const { image, x, y, w, h, pad } = greeting;
+        const full = w + pad * 2;
+        const shown = full * Math.min(1, written);
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, 1 - gone);
+        ctx.beginPath();
+        ctx.rect(x - full / 2, y - h / 2 - pad, shown, h + pad * 2);
+        ctx.clip();
+        ctx.drawImage(image, x - full / 2, y - h / 2 - pad, full, h + pad * 2);
+        ctx.restore();
+        if (written < 1) {
+          // The sparkler that writes it, shedding a few sparks.
+          const tip = { x: x - full / 2 + shown, y: y + Math.sin(written * 28) * h * 0.2 };
+          stamp('#fff1c9', tip.x, tip.y, h * 0.8, 1);
+          for (let i = 0; i < 2; i++) {
+            sparks.push({
+              ...tip,
+              vx: between(-70, 40),
+              vy: between(-70, 50),
+              age: 0,
+              life: between(0.4, 0.9),
+              colour: '#ffd45c',
+              weight: 110,
+            });
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
       frame = requestAnimationFrame(draw);
     };
 
@@ -326,6 +410,7 @@ export default function Fireworks({ active }: { active: boolean }) {
     ro.observe(canvas);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
+      disposed = true;
       stop();
       ro.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
