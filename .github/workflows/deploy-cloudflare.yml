@@ -15,9 +15,11 @@
 #
 # Setup (GitHub → Settings → Secrets and variables → Actions):
 #   Secrets:   CLOUDFLARE_API_TOKEN (template "Edit Cloudflare Workers"),
-#              PF_API_KEY, PF_API_SECRET
+#              PF_API_KEY, PF_API_SECRET,
+#              DRP_FEED_SECRET (the DRP OS listings feed; with DRP_FEED_URL it replaces the PF sync)
 #   Variables: CLOUDFLARE_ACCOUNT_ID, NEXT_PUBLIC_SITE_URL,
 #              LISTINGS_FEED_URL, PF_LIVE_ONLY (optional),
+#              DRP_FEED_URL (optional: https://<DRP OS host>/api/website/listings),
 #              NEXT_PUBLIC_TURNSTILE_SITE_KEY (optional, the forms' bot check),
 #              NEXT_PUBLIC_GA4_ID, NEXT_PUBLIC_GOOGLE_ADS_ID,
 #              NEXT_PUBLIC_GOOGLE_ADS_LEAD_LABEL, NEXT_PUBLIC_GOOGLE_ADS_WHATSAPP_LABEL,
@@ -47,6 +49,8 @@ env:
   PF_LIVE_ONLY: ${{ vars.PF_LIVE_ONLY }}
   PF_API_KEY: ${{ secrets.PF_API_KEY }}
   PF_API_SECRET: ${{ secrets.PF_API_SECRET }}
+  DRP_FEED_URL: ${{ vars.DRP_FEED_URL }}
+  DRP_FEED_SECRET: ${{ secrets.DRP_FEED_SECRET }}
 
 jobs:
   check:
@@ -78,7 +82,7 @@ jobs:
         id: fingerprint
         if: steps.setup.outputs.ready == 'true'
         run: |
-          node scripts/sync-property-finder.mjs
+          node scripts/sync-drp-feed.mjs
           node scripts/sync-listings.mjs
           node scripts/sync-news.mjs
           sum=$(cat data/imported/listings.json data/imported/pf-photos.json data/imported/clean-photos.json \

@@ -67,6 +67,25 @@ Without `LISTINGS_FEED_URL`, or if the portal is unreachable, the build keeps
 locally. Photos uploaded in the portal are served from Supabase Storage (allowed in
 `next.config.mjs`).
 
+### Listings from DRP OS (replaces the Property Finder sync)
+
+When `DRP_FEED_URL` is set, [`scripts/sync-drp-feed.mjs`](scripts/sync-drp-feed.mjs) (the first
+`prebuild` sync) reads DRP's live listings from the DRP OS listings feed instead of Property Finder,
+and writes them to `data/imported/listings.json` in the same shape. Listings edited in DRP OS (price,
+photos, agent, permit) then reach the site on its next build.
+
+| Setting (GitHub → Settings → Secrets and variables → Actions) | Value |
+| --- | --- |
+| Variable `DRP_FEED_URL` | `https://<DRP OS host>/api/website/listings` |
+| Secret `DRP_FEED_SECRET` | The shared secret (`WEBSITE_FEED_SECRET` in DRP OS) |
+| `DRP_FEED_FORCE` | Optional. `1` accepts a feed with far fewer listings than the current file. |
+
+The feed is signed; the script refuses one whose `X-DRP-Signature` does not match, or that is more
+than a day old, and sends the last ETag so an unchanged feed costs nothing. If the feed cannot be read
+or checked, the build keeps the current `listings.json`. Existing web addresses (slugs), checked map
+pins and cleaned photos are kept. Without `DRP_FEED_URL` the Property Finder sync runs as before.
+DRP OS: `docs/website-feed.md` (Admin → System health shows when the site last read it).
+
 ### Editing or hiding a Property Finder listing
 
 In the portal (Website → Listings → **Property Finder listings**), **Edit** copies a Property Finder

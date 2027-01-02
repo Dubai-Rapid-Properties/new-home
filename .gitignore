@@ -15,3 +15,6 @@ __pycache__/
 .open-next
 .wrangler
 .dev.vars
+
+# ETag of the last DRP OS listings feed read (scripts/sync-drp-feed.mjs)
+/data/imported/drp-feed.json
