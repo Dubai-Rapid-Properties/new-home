@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { turnstileToken } from './turnstile';
 import { trackSent } from './analytics';
+import { storedClickIds } from './clickIds';
 
 export type EnquiryData = Record<string, unknown>;
 
@@ -19,7 +20,8 @@ const LEAVING_LIMIT = 60_000;
  * once, unverified, so it is not lost with the page.
  */
 export async function sendEnquiry(data: EnquiryData, file?: File | null, submissionId: string = newId()) {
-  const fields = { ...data, page: window.location.pathname, submissionId };
+  /* Click ids from the landing page this visit (with consent); the form's own values win */
+  const fields = { ...storedClickIds(), ...data, page: window.location.pathname, submissionId };
   const body = (extra?: EnquiryData, withFile = true) => {
     const form = new FormData();
     form.append('data', JSON.stringify({ ...fields, ...extra }));

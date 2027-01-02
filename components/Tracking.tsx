@@ -11,6 +11,7 @@ import {
   trackContactClick,
   trackingConfigured,
 } from '@/lib/analytics';
+import { rememberClickIds } from '@/lib/clickIds';
 
 /** Where on the page a link sits, for the click events: "header", "floating_button", "project_top", … */
 function linkLocation(a: HTMLAnchorElement): string {
@@ -39,6 +40,7 @@ export default function Tracking() {
     if (!trackingConfigured) return;
     setAsk(storedConsent() === null);
     startIfConsented();
+    rememberClickIds();
 
     const reopen = () => setAsk(true);
     const onClick = (e: MouseEvent) => {
@@ -70,6 +72,7 @@ export default function Tracking() {
 
   const choose = (choice: 'granted' | 'denied') => {
     setConsent(choice);
+    rememberClickIds();
     setAsk(false);
   };
 

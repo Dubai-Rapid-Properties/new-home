@@ -181,7 +181,7 @@ async function botCheck(req: Request, token: FormDataEntryValue | null): Promise
 
 const fail = (status: number, error: string) => Response.json({ ok: false, error }, { status });
 
-const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'];
+const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'fbclid'];
 
 /**
  * The enquiry as DRP OS reads it. form_key is the website's form name (DRP OS →
